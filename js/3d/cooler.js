@@ -17,7 +17,7 @@ function glbMats(k, lk) {
     alu_fin: k.std(lk.fins, { metalness: 0.45, roughness: 0.4 }), // alu brut clair (photo), peu métallique sinon le boîtier sombre le noircit
     alu_base: k.metal(0xc4c9ce, 0.4),
     copper: k.metal(lk.pipeCol ?? 0xd08a60, 0.3),
-    frame: k.plastic(lk.frame ?? 0x252628, 0.66),
+    frame: k.plastic(lk.frame ?? 0x252628, 0.66, lk.frameEnv != null ? { envMapIntensity: lk.frameEnv } : {}),
     blade: k.plastic(lk.blade ?? 0x131415, 0.55),
     wire: k.metal(0x1b1b1d, 0.45),
     fin_black: k.std(0x18191b, { metalness: 0.25, roughness: 0.6, envMapIntensity: 0.5 }), // alu anodisé noir mat
@@ -26,17 +26,22 @@ function glbMats(k, lk) {
     perf: k.std(0xffffff, { map: T.microMesh('#1d1e20', '#050506', [6, 3]), metalness: 0.2, roughness: 0.6 }),
     hub_silver: k.std(0x54585d, { metalness: 0.5, roughness: 0.55 }), // alu brossé (gris moyen sur la photo, pas miroir)
     contact: k.metal(0xc98a62, 0.25),
+    rib: k.plastic(lk.rib ?? 0x26272a, 0.55),
+    duct: k.plastic(0x0a0a0b, 0.95, { envMapIntensity: 0.15 }),
+    sticker: k.plastic(0x0b0b0c, 0.35),
+    sticker_white: k.std(0xe4e5e6, { metalness: 0, roughness: 0.45 }),
   };
 }
-function addGLB(k, item, lk, g, gltf) {
+function addGLB(k, item, lk, g, gltf, fit = 'height') {
   const m = gltf.scene.clone(true); const mats = glbMats(k, lk); const S = 1000 * MM; // m -> unités scène
-  const box = new THREE.Box3().setFromObject(m); m.scale.setScalar(S * (item.height / ((box.max.z - box.min.z) * 1000))); // hauteur = cote de la fiche
+  const box = new THREE.Box3().setFromObject(m);
+  m.scale.setScalar(fit === 'height' ? S * (item.height / ((box.max.z - box.min.z) * 1000)) : S * ((item.size || 120) / ((box.max.x - box.min.x) * 1000))); // cote de la fiche (hauteur du ventirad / taille du ventilateur)
   m.traverse(o => { if (o.isMesh) { o.material = mats[o.material.name.replace(/^[a-z0-9]+_/, '')] || o.material; k.sh(o); } });
   const rotor = m.getObjectByName('rotor');
   if (rotor) { // pivot : la rotation locale Z du rotor = axe du ventilateur
     const piv = new THREE.Group(); piv.position.copy(rotor.position); piv.quaternion.copy(rotor.quaternion); rotor.parent.add(piv); piv.add(rotor);
     rotor.position.set(0, 0, 0); rotor.quaternion.identity(); k.spinners.push(rotor);
-    if (lk.hubText) { const rb = new THREE.Box3().setFromObject(rotor); const lb = k.label(lk.hubText, 0.026, 0.0065, { fg: lk.hubFg ?? '#66686c', font: '500 44px Arial' }); lb.position.set(0, lk.hubTextY ?? -0.0075, rb.max.z + 0.0002); lb.userData.keep = true; rotor.add(lb); }
+    if (lk.hubText) { let zt = -1; rotor.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); zt = Math.max(zt, o.geometry.boundingBox.max.z + (o === rotor ? 0 : o.position.z)); } }); /* dessus du moyeu, repère local du rotor */ const hw = lk.hubW ?? 0.026; const lb = k.label(lk.hubText, hw, hw / 4, { fg: lk.hubFg ?? '#66686c', font: lk.hubFont ?? '500 44px Arial' }); lb.position.set(0, lk.hubTextY ?? -0.0075, zt + 0.0002); lb.userData.keep = true; rotor.add(lb); }
   }
   const top = m.getObjectByName('badge'); // plaque du capot : marque en texte
   if (top && lk.topText) { const bb = new THREE.Box3().setFromObject(top); const c = bb.getCenter(new THREE.Vector3()); const lb = k.label(lk.topText, bb.max.y - bb.min.y, (bb.max.y - bb.min.y) / 4, { fg: '#8a8d92', font: '600 52px Arial' });
@@ -50,6 +55,14 @@ function buildGLBAir(k, item, lk) {
   const ready = glbReady.get(lk.glb); if (ready) { addGLB(k, item, lk, g, ready); return g; }
   const ph = buildAir(k, item, { ...lk, glb: null }); ph.traverse(o => { o.userData.keep = true; }); g.add(ph); // hors fusion : retirable
   loadGLB(lk.glb).then(gltf => { g.remove(ph); addGLB(k, item, lk, g, gltf); g.updateMatrixWorld(true); k.refresh?.(); }).catch(e => console.warn('glTF', lk.glb, e));
+  return g;
+}
+// Ventilateur de boîtier issu d'un glTF (repère : axe Z, face avant/aspiration vers +Z, centré ; mêmes conventions que Kit.fan)
+export function buildGLBFan(k, item, lk, fallback) {
+  const g = new THREE.Group(); g.userData.glb = lk.glb;
+  const ready = glbReady.get(lk.glb); if (ready) { addGLB(k, item, lk, g, ready, 'width'); return g; }
+  const ph = fallback(); ph.traverse(o => { o.userData.keep = true; }); g.add(ph);
+  loadGLB(lk.glb).then(gltf => { g.remove(ph); addGLB(k, item, lk, g, gltf, 'width'); g.updateMatrixWorld(true); k.refresh?.(); }).catch(e => console.warn('glTF', lk.glb, e));
   return g;
 }
 

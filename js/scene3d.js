@@ -16,7 +16,7 @@ import { buildCase } from './3d/case.js';
 import { buildMobo, buildCPU, BOARD } from './3d/mobo.js';
 import { buildGPU } from './3d/gpu.js';
 import { buildStick } from './3d/ram.js';
-import { buildAir, buildPump, buildRadiator } from './3d/cooler.js';
+import { buildAir, buildPump, buildRadiator, buildGLBFan } from './3d/cooler.js';
 import { buildPSU, buildSSD25, buildM2, psuSize } from './3d/psu.js';
 
 // Environnement studio original : pièce sombre + grandes boîtes à lumière (rend les métaux « métalliques »)
@@ -254,7 +254,8 @@ export class PCScene {
       if (!aioFront) for (let i = Lt.usedFront; i < Lt.frontFanSlots.length; i++) slots.push({ p: [Lt.frontX, Lt.frontFanSlots[i], 0.05], r: 'front' });
       if (!aioTop) for (const x of Lt.topSlots) slots.push({ p: [x, H / 2 - 0.17, Lt.topZ], r: 'top' });
       added.slice(0, slots.length).forEach((fd, i) => {
-        const s = slots[i]; const f = k.fan({ size: (fd.size || 120) / 100, thick: 0.25, style: look(fd.id).fan || 'black', rgb: fd.rgb, phase: 1 + i * 0.18 });
+        const s = slots[i]; const lf = look(fd.id); const mk = () => k.fan({ size: (fd.size || 120) / 100, thick: 0.25, style: lf.fan || 'black', rgb: fd.rgb, phase: 1 + i * 0.18 });
+        const f = lf.glb ? buildGLBFan(k, fd, lf, mk) : mk();
         if (s.r === 'top') f.rotation.x = Math.PI / 2; else if (s.r === 'bottom') f.rotation.x = -Math.PI / 2; else f.rotation.y = s.r === 'rear' ? -Math.PI / 2 : Math.PI / 2;
         f.position.set(...s.p); g.add(f);
       });

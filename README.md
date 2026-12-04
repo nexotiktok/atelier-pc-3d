@@ -119,6 +119,10 @@ rendu ou asset d'un autre configurateur (BuildCores, darkFlash, etc.) n'est util
   base à contact direct + barrette de fixation et vis, rotor 7 pales avec disque alu au moyeu, clips fil, remodélisés d'après les photos
   LDLC de la SKU (aucune photo/texture embarquée). Marque sur le moyeu et le capot = texte « FOX SPIRIT » (pas de logo).
   Hauteur = fiche (150 mm) ; autres cotes relevées sur photo, profondeur des ailettes (≈ 62 mm) approximative.
+- `assets/models/arctic-p12.glb` (ventilateur Arctic P12, lot de 5 noir, PB00658862) : **modélisé de zéro** sous Blender
+  (`tools/blender/arctic_p12.py`), aucun modèle tiers ; fichier placé sous **CC0 1.0**. D'après les photos LDLC de la SKU : cadre
+  120 × 25 mm à flasques avant/arrière et côtés ouverts, nervures obliques près des coins, 5 pales larges en faucille, stator à
+  4 bras, autocollant de moyeu noir à anneau blanc. Marque = texte « ARCTIC » (pas de logo). Sans lien avec ARCTIC.
 - Pendant le premier téléchargement d'un glTF, la version procédurale du ventirad sert de doublure ; ensuite le modèle est
   construit sans délai (cache).
 - Aucun asset BuildCores/darkFlash ni d'un autre configurateur n'est utilisé.
