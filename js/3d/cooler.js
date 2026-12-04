@@ -58,14 +58,18 @@ export function buildPump(k, item, L0) {
     const cyl = k.cyl(R, zV - 0.034, body, 64); cyl.rotation.x = Math.PI / 2; cyl.position.z = 0.03 + (zV - 0.034) / 2; g.add(cyl); /* corps fermé sous la couronne en retrait */
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R, zB - zV + 0.004, 64, 1, true), body); rim.rotation.x = Math.PI / 2; rim.position.z = (zB + zV - 0.004) / 2; rim.castShadow = true; g.add(rim);
     const pm = PH.photoMat(pp, { bump: 0.8, glow: 0.04, metal: 0, env: 0.15 }); pm.roughnessMap = null; pm.roughness = 0.6;
-    const vm = PH.photoMat(pp, { bump: 0.6, glow: 0.3, metal: 0, env: 0.15 }); vm.roughnessMap = null; vm.roughness = 0.5; /* ailettes translucides éclairées (photo LDLC) */
+    const vm = PH.photoMat(pp, { bump: 0.6, glow: 0.12, metal: 0, env: 0.15 }); vm.roughnessMap = null; vm.roughness = 0.5; /* ailettes translucides éclairées (photo LDLC) */
     const vanes = new THREE.Mesh(new THREE.CircleGeometry(rIn, 72), vm); planar(vanes.geometry); vanes.position.z = zV; g.add(vanes);
     const bez = new THREE.Mesh(planar(new THREE.RingGeometry(rIn, R, 72, 1)), pm); bez.position.z = zB + 0.001; g.add(bez);
     const wallM = k.painted(0x141517, 0.55, { metalness: 0.2 });
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn, zB - zV, 72, 1, true), new THREE.MeshStandardMaterial({ color: 0x141517, roughness: 0.55, side: THREE.BackSide })); wall.rotation.x = Math.PI / 2; wall.position.z = (zB + zV) / 2; g.add(wall);
     const capS = k.cyl(rCap, zC - zV, wallM, 64); capS.rotation.x = Math.PI / 2; capS.position.z = (zC + zV) / 2; g.add(capS);
     const cap = new THREE.Mesh(planar(new THREE.CircleGeometry(rCap, 64)), pm); cap.position.z = zC + 0.001; g.add(cap);
-    const gm = PH.glowOverlay(pp); if (gm) { k.rgbMats.push(gm); gm.userData.base = 0.45; const o = new THREE.Mesh(vanes.geometry, gm); o.position.z = zV + 0.0015; g.add(o); } }
+    /* A-RGB : le masque des ailettes éclairées (photo) donne la forme, la couleur tourne autour de la couronne (u = angle) → une teinte par ailette en arc-en-ciel */
+    const gm = PH.glowOverlay(pp, true); if (gm) { k.rgbMats.push(gm); gm.userData.base = 0.28;
+      const og = vanes.geometry.clone(); og.setAttribute('uv1', og.attributes.uv.clone()); const au = og.attributes.uv, segs = au.count - 2;
+      for (let i = 0; i < au.count; i++) au.setXY(i, i === 0 ? 0 : (i - 1) / segs, i === 0 ? 0 : 1);
+      gm.alphaMap.channel = 1; const o = new THREE.Mesh(og, gm); o.position.z = zV + 0.0015; g.add(o); } }
   else {
   g.add(k.rbox(0.78, 0.7, 0.36, 0.08, body, 0, 0, 0.2));
   g.add(k.rbox(0.86, 0.78, 0.06, 0.03, k.metal(0x2a2c30, 0.4), 0, 0, 0.04));

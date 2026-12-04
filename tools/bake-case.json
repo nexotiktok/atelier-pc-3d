@@ -283,7 +283,12 @@
    "aspect": "auto",
    "w": 700,
    "bump": 2.5,
-   "fullalpha": true
+   "fullalpha": true,
+   "holes": [
+    200,
+    0.965,
+    1.0
+   ]
   },
   "rear": {
    "img": 3,

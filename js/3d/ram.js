@@ -57,12 +57,15 @@ function buildStickPhoto(k, item, lk, phase) {
     m.position.set(0, -l / 2, z0);
     const w = new THREE.Group(); w.add(m); if (sgn < 0) w.rotation.z = Math.PI; g.add(w);
     // LED de la photo (masque _g) : calque additif piloté par les réglages RGB, sur chaque face
-    const gm = item.rgb && PH.glowOverlay(e);
+    const gm = item.rgb && PH.glowOverlay(e, true);
     if (gm) { k.rgbMats.push(gm); gm.userData.base = 1.2; const pg = new THREE.PlaneGeometry(l, h); pg.translate(l / 2, h / 2, t / 2 + 0.0015); pg.applyMatrix4(BASIS);
       const o = new THREE.Mesh(pg, gm); o.position.set(0, -l / 2, z0); w.add(o); }
   }
   // barre lumineuse A-RGB pilotable sur le dessus (Trident Z5 RGB / FURY Beast RGB), fine et lumineuse
-  if (item.rgb) { const bar = k.box(t * 0.4, l * 0.9, 0.008, k.rgbMat(phase, { baseIntensity: 1.3 }), 0, 0, z0 + h - 0.008); g.add(bar); }
+  // limitée à la zone réellement éclairée sur la photo (glowSpan) ; même dégradé que la face (u le long de la barrette)
+  if (item.rgb) { const [u0, u1] = e.glowSpan || [0.05, 0.95]; const pg = new THREE.PlaneGeometry((u1 - u0) * l, t * 0.45); pg.rotateZ(Math.PI / 2);
+    const uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, u0 + uv.getX(i) * (u1 - u0));
+    const bar = new THREE.Mesh(pg, k.argbMat(phase, { baseIntensity: 1.3 })); bar.position.set(0, -l / 2 + (u0 + u1) / 2 * l, z0 + h + 0.001); g.add(bar); }
   g.userData.photo = true;
   return g;
 }

@@ -25,9 +25,10 @@ export function rainbowTex() { if (_rb) return _rb; const c = document.createEle
 export function whiteTex() { if (_wh) return _wh; const d = new Uint8Array([255, 255, 255, 255]); _wh = new THREE.DataTexture(d, 1, 1); _wh.needsUpdate = true; return _wh; }
 export function glowMask(e) { return e && e.glow ? load(e.tex + '_g.webp', false) : null; }
 // Calque additif : émission = masque des LED de la photo × couleur RGB pilotée (le rendu suit les réglages RGB)
-export function glowOverlay(e) { const mk = glowMask(e); if (!mk) return null;
-  const m = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(1, 1, 1), emissiveMap: mk, emissiveIntensity: 1.5, roughness: 1, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  m.userData.phase = 0.3; m.userData.base = 1.6; return m; }
+// argb = true : LED adressables → le masque sert de forme (alphaMap) et l'émission suit le dégradé arc-en-ciel le long de u (une couleur par LED, pas une seule couleur)
+export function glowOverlay(e, argb = false) { const mk = glowMask(e); if (!mk) return null;
+  const m = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(1, 1, 1), ...(argb ? { alphaMap: mk, emissiveMap: whiteTex() } : { emissiveMap: mk }), emissiveIntensity: 1.5, roughness: 1, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  m.userData.phase = 0.3; m.userData.base = 1.6; m.userData.argb = argb; return m; }
 // Cache borné : ne garder sur le GPU que les textures photo des 2 dernières configurations affichées (évite l'accumulation après de nombreux changements de pièces)
 const recent = [];
 export function retainOnly(used) {

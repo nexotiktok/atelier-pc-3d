@@ -63,6 +63,10 @@ def bake(pid, face, spec):
             thr_h, v0, v1 = hb[:3]; u0, u1 = (hb[3], hb[4]) if len(hb) > 4 else (0, 1)
             r0, r1 = int(v0 * al.shape[0]), int(v1 * al.shape[0]); c0, c1 = int(u0 * al.shape[1]), int(u1 * al.shape[1])
             wm = (alb[r0:r1, c0:c1].min(axis=2) >= thr_h).astype(np.uint8); wm = cv2.dilate(wm, np.ones((3, 3), np.uint8)); al[r0:r1, c0:c1][wm > 0] = 0
+    if spec.get('whitefill'):  # [seuil, v0, v1, u0, u1, gris] : fond blanc de studio vu ENTRE les ailettes (derrière le ventilateur) → gris sombre, comme dans un boîtier
+        thr_w, v0, v1, u0, u1, gv = spec['whitefill']; r0, r1 = int(v0 * alb.shape[0]), int(v1 * alb.shape[0]); c0, c1 = int(u0 * alb.shape[1]), int(u1 * alb.shape[1])
+        sub = alb[r0:r1, c0:c1]; wm = (sub.min(axis=2) >= thr_w).astype(np.uint8); wm = cv2.GaussianBlur(cv2.dilate(wm, np.ones((2, 2), np.uint8)).astype(np.float32), (0, 0), 0.8)[..., None]
+        alb = alb.copy(); alb[r0:r1, c0:c1] = (sub.astype(np.float32) * (1 - wm) + gv * wm).astype(np.uint8)
     if spec.get('flatten'):  # atténue les basses fréquences (intérieur vu à travers une maille, dégradés de studio) en gardant le grain
         sg, keep = spec['flatten']; f = alb.astype(np.float32); bl = cv2.GaussianBlur(f, (0, 0), sg); mu = bl.reshape(-1, 3).mean(0)
         alb = np.clip(f - bl + mu + (bl - mu) * keep, 0, 255).astype(np.uint8)
@@ -71,6 +75,9 @@ def bake(pid, face, spec):
         sv, vv = spec['glowmask'] if isinstance(spec['glowmask'], list) else (90, 120)
         hsv = cv2.cvtColor(alb, cv2.COLOR_BGR2HSV); m = ((hsv[..., 1] > sv) & (hsv[..., 2] > vv)).astype(np.uint8) * 255
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)); m = cv2.dilate(m, np.ones((3, 3), np.uint8))
+        if spec.get('glowband'):  # [v0, v1(, u0, u1)] : seules les LED de cette zone (ex. M5 Neo : le « M » rouge est imprimé, pas lumineux)
+            gb = spec['glowband']; v0, v1 = gb[:2]; u0, u1 = (gb[2], gb[3]) if len(gb) > 3 else (0, 1); keep = np.zeros_like(m)
+            keep[int(v0 * m.shape[0]):int(v1 * m.shape[0]), int(u0 * m.shape[1]):int(u1 * m.shape[1])] = 1; m = m * keep
         glow = cv2.GaussianBlur(m, (0, 0), 1.6); k = (glow.astype(np.float32) / 255)[..., None]
         grey = cv2.cvtColor(cv2.cvtColor(alb, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR).astype(np.float32) * 0.3
         alb = (alb.astype(np.float32) * (1 - k) + grey * k).astype(np.uint8)
@@ -103,6 +110,9 @@ def bake(pid, face, spec):
     edge = '#%02x%02x%02x' % (int(med[2]), int(med[1]), int(med[0]))
     r = {'tex': f'assets/tex/{pid}_{face}', 'aspect': spec['aspect'], 'outline': outline, 'src': spec['img'], 'edge': edge}
     if glow is not None: r['glow'] = True
+    if glow is not None:  # étendue horizontale des LED (u0, u1) : la barre lumineuse du dessus ne dépasse pas la zone éclairée de la photo
+        cols = np.where((glow > 128).any(axis=0))[0]
+        if len(cols): r['glowSpan'] = [round(cols[0] / glow.shape[1], 3), round((cols[-1] + 1) / glow.shape[1], 3)]
     return r
 
 if __name__ == '__main__':

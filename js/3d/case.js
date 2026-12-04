@@ -170,12 +170,14 @@ export function buildCase(k, item, L0, opts = {}) {
       const sp = new THREE.Mesh(new THREE.PlaneGeometry(D, bH), sm); sp.position.set(0, cY, W / 2 + 0.004); sp.userData.glass = true; sp.userData.opaque = true; sp.userData.keep = true; sp.castShadow = true; g.add(sp); glass.push(sp);
       const sp2 = new THREE.Mesh(new THREE.PlaneGeometry(D, bH), sm); sp2.rotation.y = Math.PI; sp2.scale.x = -1; sp2.position.set(0, cY, -W / 2 - 0.004); sp2.userData.keep = true; g.add(sp2);
     } else if (lk.solidSide) { // fiche LDLC « Fenêtre : Non » + photo : panneau acier plein
-      const sp = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.3, H - 0.3), body); sp.position.z = W / 2 - 0.012; sp.userData.glass = true; sp.userData.opaque = true; sp.userData.keep = true; g.add(sp); glass.push(sp);
+      /* une seule tôle affleurante sur tout le flanc (photo LDLC 0) : acier peint grain fin, gris anthracite mat — pas le noir laqué de la coque */
+      const powder = new THREE.MeshStandardMaterial({ color: white ? 0xd9dcdf : 0x323438, roughness: 0.82, metalness: 0.2, envMapIntensity: 0.6 });
+      const sp = k.rbox(D - 0.04, bH - 0.02, 0.022, 0.012, powder, 0, cY, W / 2 - 0.006); sp.userData.glass = true; sp.userData.opaque = true; sp.userData.keep = true; g.add(sp); glass.push(sp);
     } else {
     const sm = new THREE.MeshStandardMaterial({ map: (/blanc|white/i.test(item.color || '') || white) ? T.microMesh('#eef0f2', '#7d8186', [(D - 0.3) * 14, (H - 0.3) * 14]) : T.microMesh('#1d1e21', '#0b0c0d', [(D - 0.3) * 14, (H - 0.3) * 14]) /* maille de la couleur du boîtier (fiche LDLC) */, transparent: true, opacity: 0.93, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide, depthWrite: false });
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.3, H - 0.3), sm); sp.position.z = W / 2 - 0.012; sp.userData.glass = true; g.add(sp); glass.push(sp); }
-    const fr = k.roundRect(D, bH, 0.08); fr.holes.push(k.roundRect(D - 0.3, bH - 0.3, 0.03));
-    const sf = k.extrude(fr, 0.02, body, 0.008); sf.position.set(0, cY, W / 2 - 0.03); sf.userData.glass = true; sf.userData.opaque = true; g.add(sf); glass.push(sf);
+    if (!(lk.solidSide && !phS)) { const fr = k.roundRect(D, bH, 0.08); fr.holes.push(k.roundRect(D - 0.3, bH - 0.3, 0.03));
+    const sf = k.extrude(fr, 0.02, body, 0.008); sf.position.set(0, cY, W / 2 - 0.03); sf.userData.glass = true; sf.userData.opaque = true; g.add(sf); glass.push(sf); }
   }
   // ---- façade E/S (haut-avant, ou bas-avant pour l'A3) ----
   const ioY = lk.kind === 'a3' ? -H / 2 + 0.02 : H / 2 + 0.001;
