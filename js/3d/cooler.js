@@ -6,39 +6,50 @@ import * as PH from './photo.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // Modèles glTF (assets/models/, licences dans le README) : chargés une fois, clonés à chaque reconstruction.
-const glbCache = new Map();
-function loadGLB(file) {
-  if (!glbCache.has(file)) glbCache.set(file, new GLTFLoader().loadAsync(new URL('../../assets/models/' + file, import.meta.url).href));
+const glbCache = new Map(), glbReady = new Map();
+export function loadGLB(file) {
+  if (!glbCache.has(file)) glbCache.set(file, new GLTFLoader().loadAsync(new URL('../../assets/models/' + file, import.meta.url).href).then(g => { glbReady.set(file, g); return g; }));
   return glbCache.get(file);
 }
-// Matériaux du kit par nom de matériau glTF (même éclairage/environnement que le reste de la scène)
+// Matériaux du kit par nom de matériau glTF, préfixe de modèle retiré (« t120_alu_fin » -> « alu_fin »)
 function glbMats(k, lk) {
   return {
-    t120_alu_fin: k.std(lk.fins ?? 0xd9dde1, { metalness: 0.45, roughness: 0.4 }), // alu brut clair (photo), peu métallique sinon le boîtier sombre le noircit
-    t120_alu_base: k.metal(0xc4c9ce, 0.4),
-    t120_copper: k.metal(lk.pipeCol ?? 0xd08a60, 0.3),
-    t120_frame: k.plastic(lk.frame ?? 0x252628, 0.66),
-    t120_blade: k.plastic(lk.blade ?? 0x131415, 0.55),
-    t120_wire: k.metal(0x1b1b1d, 0.45),
+    alu_fin: k.std(lk.fins, { metalness: 0.45, roughness: 0.4 }), // alu brut clair (photo), peu métallique sinon le boîtier sombre le noircit
+    alu_base: k.metal(0xc4c9ce, 0.4),
+    copper: k.metal(lk.pipeCol ?? 0xd08a60, 0.3),
+    frame: k.plastic(lk.frame ?? 0x252628, 0.66),
+    blade: k.plastic(lk.blade ?? 0x131415, 0.55),
+    wire: k.metal(0x1b1b1d, 0.45),
+    fin_black: k.std(0x18191b, { metalness: 0.25, roughness: 0.6, envMapIntensity: 0.5 }), // alu anodisé noir mat
+    pipe_black: k.metal(0x1e1f21, 0.38, { envMapIntensity: 0.6 }),
+    cover: k.painted(0x1a1b1d, 0.5, { metalness: 0.3 }),
+    perf: k.std(0xffffff, { map: T.microMesh('#1d1e20', '#050506', [6, 3]), metalness: 0.2, roughness: 0.6 }),
+    hub_silver: k.std(0x54585d, { metalness: 0.5, roughness: 0.55 }), // alu brossé (gris moyen sur la photo, pas miroir)
+    contact: k.metal(0xc98a62, 0.25),
   };
 }
-// Ventirad issu d'un glTF (repère du fichier : mètres, Z vers le haut, ventilateur soufflant vers +X, nœud « rotor » = pales, axe local Z)
+function addGLB(k, item, lk, g, gltf) {
+  const m = gltf.scene.clone(true); const mats = glbMats(k, lk); const S = 1000 * MM; // m -> unités scène
+  const box = new THREE.Box3().setFromObject(m); m.scale.setScalar(S * (item.height / ((box.max.z - box.min.z) * 1000))); // hauteur = cote de la fiche
+  m.traverse(o => { if (o.isMesh) { o.material = mats[o.material.name.replace(/^[a-z0-9]+_/, '')] || o.material; k.sh(o); } });
+  const rotor = m.getObjectByName('rotor');
+  if (rotor) { // pivot : la rotation locale Z du rotor = axe du ventilateur
+    const piv = new THREE.Group(); piv.position.copy(rotor.position); piv.quaternion.copy(rotor.quaternion); rotor.parent.add(piv); piv.add(rotor);
+    rotor.position.set(0, 0, 0); rotor.quaternion.identity(); k.spinners.push(rotor);
+    if (lk.hubText) { const rb = new THREE.Box3().setFromObject(rotor); const lb = k.label(lk.hubText, 0.026, 0.0065, { fg: lk.hubFg ?? '#66686c', font: '500 44px Arial' }); lb.position.set(0, lk.hubTextY ?? -0.0075, rb.max.z + 0.0002); lb.userData.keep = true; rotor.add(lb); }
+  }
+  const top = m.getObjectByName('badge'); // plaque du capot : marque en texte
+  if (top && lk.topText) { const bb = new THREE.Box3().setFromObject(top); const c = bb.getCenter(new THREE.Vector3()); const lb = k.label(lk.topText, bb.max.y - bb.min.y, (bb.max.y - bb.min.y) / 4, { fg: '#8a8d92', font: '600 52px Arial' });
+    lb.position.set(c.x, c.y, bb.max.z + 0.0002); lb.rotation.z = Math.PI / 2; lb.userData.keep = true; top.parent.add(lb); }
+  g.add(m); return m;
+}
+// Ventirad issu d'un glTF (repère du fichier : mètres, Z vers le haut, ventilateur soufflant vers +X, nœud « rotor » = pales, axe local Z).
+// Déjà chargé : construit tout de suite. Premier chargement : la version procédurale sert de doublure jusqu'à l'arrivée du fichier.
 function buildGLBAir(k, item, lk) {
   const g = new THREE.Group(); g.userData.glb = lk.glb;
-  const S = 1000 * MM; // m -> unités scène
-  loadGLB(lk.glb).then(gltf => {
-    const m = gltf.scene.clone(true); const mats = glbMats(k, lk);
-    const box = new THREE.Box3().setFromObject(m); const s = S * (item.height / ((box.max.z - box.min.z) * 1000)); // hauteur = cote de la fiche
-    m.scale.setScalar(s);
-    m.traverse(o => { if (o.isMesh) { o.material = mats[o.material.name] || o.material; k.sh(o); } });
-    const rotor = m.getObjectByName('rotor');
-    if (rotor) { // pivot : la rotation locale Z du rotor = axe du ventilateur
-      const piv = new THREE.Group(); piv.position.copy(rotor.position); piv.quaternion.copy(rotor.quaternion); rotor.parent.add(piv); piv.add(rotor);
-      rotor.position.set(0, 0, 0); rotor.quaternion.identity(); k.spinners.push(rotor);
-      if (lk.hubText) { const rb = new THREE.Box3().setFromObject(rotor); const lb = k.label(lk.hubText, 0.026, 0.0065, { fg: '#66686c', font: '500 44px Arial' }); lb.position.set(0, -0.0075, rb.max.z + 0.0002); lb.userData.keep = true; rotor.add(lb); }
-    }
-    g.add(m); g.updateMatrixWorld(true); k.refresh?.();
-  }).catch(e => console.warn('glTF', lk.glb, e));
+  const ready = glbReady.get(lk.glb); if (ready) { addGLB(k, item, lk, g, ready); return g; }
+  const ph = buildAir(k, item, { ...lk, glb: null }); ph.traverse(o => { o.userData.keep = true; }); g.add(ph); // hors fusion : retirable
+  loadGLB(lk.glb).then(gltf => { g.remove(ph); addGLB(k, item, lk, g, gltf); g.updateMatrixWorld(true); k.refresh?.(); }).catch(e => console.warn('glTF', lk.glb, e));
   return g;
 }
 

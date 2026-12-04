@@ -113,6 +113,14 @@ rendu ou asset d'un autre configurateur (BuildCores, darkFlash, etc.) n'est util
   faucille, moyeu, caloducs en U, base rainurée, ailettes, embouts sertis et clips fil remodélisés d'après les photos LDLC de la SKU
   (aucune photo/texture embarquée). Logo du moyeu = texte « TEXTORM » (pas d'image de marque). Hauteur calée sur la fiche (148 mm),
   autres cotes relevées sur photo (≈ ±3 mm) ; profondeur des ailettes (50 mm) non publiée, approximative.
+- `assets/models/foxspirit-gt120.glb` (ventirad Fox Spirit GT120, PB00691403) : même source **CC0 1.0** (Innerscene, « CPU tower cooler,
+  120 mm fan, 4 heat pipes »), retravaillée sous Blender (`tools/blender/foxspirit_gt120.py`, modifications CC0) : cadre du ventilateur
+  d'origine conservé ; capot épais à deux niveaux avec plaque centrale et zones microperforées, ailettes noires ondulées, caloducs noirs,
+  base à contact direct + barrette de fixation et vis, rotor 7 pales avec disque alu au moyeu, clips fil, remodélisés d'après les photos
+  LDLC de la SKU (aucune photo/texture embarquée). Marque sur le moyeu et le capot = texte « FOX SPIRIT » (pas de logo).
+  Hauteur = fiche (150 mm) ; autres cotes relevées sur photo, profondeur des ailettes (≈ 62 mm) approximative.
+- Pendant le premier téléchargement d'un glTF, la version procédurale du ventirad sert de doublure ; ensuite le modèle est
+  construit sans délai (cache).
 - Aucun asset BuildCores/darkFlash ni d'un autre configurateur n'est utilisé.
 
 ## 3D : exact vs approximatif
