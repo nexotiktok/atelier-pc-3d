@@ -1,0 +1,94 @@
+// Refroidissements : ventirad (tours d'ailettes instanciées + caloducs) et AIO (pompe, tuyaux, radiateur).
+import * as THREE from 'three';
+import * as T from './textures.js';
+import { MM } from './kit.js';
+import * as PH from './photo.js';
+
+// Ventirad, repère : base sur le CPU à z=0, hauteur vers +z ; flux d'air selon +x.
+export function buildAir(k, item, L0) {
+  const lk = Object.assign({ fins: 0xb8c0c8, top: 0x15161a, fan: 'black', rgb: false, towers: 2, pipes: 6 }, L0);
+  const g = new THREE.Group(); const H = item.height * MM;
+  const finM = k.std(lk.fins, { metalness: lk.finMetal ?? 0.65, roughness: lk.finRough ?? 0.55, envMapIntensity: lk.finEnv ?? 1 }) /* ailettes noires anodisées : peu métalliques, sinon le ciel d'environnement les bleuit */, topM = k.painted(lk.top, 0.35, { metalness: 0.6 });
+  const pipeM = k.metal(lk.pipeCol ?? 0xb7b2aa, 0.34); // nickelé satiné (pas de chrome miroir)
+  // base nickelée
+  g.add(k.box(0.42, 0.4, 0.06, k.metal(lk.baseCol ?? 0xcfd5da, 0.2), 0, 0, 0.03));
+  g.add(k.box(0.7, 0.48, 0.05, k.metal(lk.baseCol ?? 0xb9c0c7, 0.3), 0, 0, 0.08));
+  const twD = lk.towers === 2 ? 0.48 : 0.55, twW = lk.towers === 2 ? 1.32 : 1.24;
+  const twX = lk.towers === 2 ? [-0.35, 0.35] : [0.0];
+  const z0 = 0.42, z1 = H - 0.04; const n = Math.round((z1 - z0) / 0.022);
+  const finGeo = new THREE.BoxGeometry(twD, twW, 0.004);
+  for (const x of twX) {
+    const mats = []; for (let i = 0; i < n; i++) mats.push(new THREE.Matrix4().makeTranslation(x, 0, z0 + i * (z1 - z0) / (n - 1)));
+    g.add(k.instanced(finGeo, finM, mats));
+    g.add(k.rbox(twD + 0.02, twW + 0.02, 0.018, 0.006, topM, x, 0, H - 0.01));
+    // capuchons de caloducs sur le dessus
+    for (let p = 0; p < lk.pipes; p++) { const c = k.cyl(0.032, 0.02, pipeM, 12); c.rotation.x = Math.PI / 2; c.position.set(x + (p % 2 ? 0.08 : -0.08), -0.45 + p * (0.9 / (lk.pipes - 1)), H + 0.01); g.add(c); }
+  }
+  if (lk.style === 'bq') { const lb = k.label('be quiet!', 0.6, 0.16, { fg: '#cfd3d8', font: 'bold 60px Arial' }); lb.position.set(0, 0, H + 0.008); g.add(lb); }
+  if (lk.style === 'pa') { const lb = k.label('THERMALRIGHT', 0.8, 0.12, { fg: '#cfd3d8', font: 'bold 50px Arial' }); lb.position.set(twX[0], 0, H + 0.008); lb.rotation.z = Math.PI / 2; g.add(lb); }
+  // caloducs en U
+  for (let p = 0; p < lk.pipes; p++) {
+    const y = -0.45 + p * (0.9 / (lk.pipes - 1));
+    if (lk.towers === 2) g.add(k.tube([[-0.35 + (p % 2 ? 0.08 : -0.08), y, H], [-0.3, y, 0.25], [-0.12, y, 0.07], [0.12, y, 0.07], [0.3, y, 0.25], [0.35 + (p % 2 ? 0.08 : -0.08), y, H]], 0.03, pipeM, 40, 8));
+    else g.add(k.tube([[-0.08, y, H], [-0.12, y, 0.3], [-0.05, y, 0.07], [0.05, y, 0.07], [0.12, y, 0.3], [0.08, y, H]], 0.03, pipeM, 40, 8));
+  }
+  // ventilateur(s) : face soufflante vers +x
+  const fz = (z0 + z1) / 2 + 0.02;
+  const fans = lk.towers === 2 ? [0, 0.62] : [0.33];
+  fans.forEach((fx, i) => { const f = k.fan({ size: 1.2, thick: 0.25, style: lk.fan, rgb: lk.rgb, phase: 0.7 + i * 0.2 }); f.rotation.y = Math.PI / 2; f.position.set(fx, 0, Math.min(fz, H - 0.62)); g.add(f); });
+  // face avant = photo produit (ventilateur, tranche des ailettes, caloducs), silhouette réelle
+  const ph = PH.photo(item.id, 'front');
+  if (ph && !lk.rgb) { // (version A-RGB : ventilateurs 3D pilotables plutôt qu'un disque arc-en-ciel figé)
+    const fw = H * ph.aspect; const sl = PH.slab(ph, fw, H, 0.03, { bump: 0.8, glow: 0.1, metal: 0.3, bevel: 0.004, alpha: true });
+    // dalle dans le plan (y,z) face à +x : X→-y… on oriente la photo pour qu'elle se lise depuis l'avant
+    sl.geometry.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
+    sl.position.set(fans[fans.length - 1] + 0.13, -fw / 2, 0); g.add(sl);
+  }
+  return g;
+}
+
+// Pompe Liquid Freezer III (repère : base sur CPU à z=0)
+export function buildPump(k, item, L0) {
+  const g = new THREE.Group();
+  const body = k.painted(0x18191c, 0.45, { metalness: 0.3 });
+  const pp = PH.photo(item.id, 'pump') || (L0 && L0.style === 'lf3' ? PH.photo('PB00681208', 'pump') : null); /* même tête de pompe : LF III Pro A-RGB 240/360 uniquement */
+  if (pp) { /* LF III : pompe ronde (photo LDLC n°3, gros plan redressé) — lunette noire en relief, couronne d'ailettes translucides éclairées en retrait, capot central bombé ARCTIC */
+    const R = 0.41, rIn = 0.8 * R, rCap = 0.5 * R, zV = 0.36, zB = 0.392, zC = 0.405;
+    const planar = geo => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * R) + 0.5, p.getY(i) / (2 * R) + 0.5); return geo; };
+    const cyl = k.cyl(R, zV - 0.034, body, 64); cyl.rotation.x = Math.PI / 2; cyl.position.z = 0.03 + (zV - 0.034) / 2; g.add(cyl); /* corps fermé sous la couronne en retrait */
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R, zB - zV + 0.004, 64, 1, true), body); rim.rotation.x = Math.PI / 2; rim.position.z = (zB + zV - 0.004) / 2; rim.castShadow = true; g.add(rim);
+    const pm = PH.photoMat(pp, { bump: 0.8, glow: 0.04, metal: 0, env: 0.15 }); pm.roughnessMap = null; pm.roughness = 0.6;
+    const vm = PH.photoMat(pp, { bump: 0.6, glow: 0.3, metal: 0, env: 0.15 }); vm.roughnessMap = null; vm.roughness = 0.5; /* ailettes translucides éclairées (photo LDLC) */
+    const vanes = new THREE.Mesh(new THREE.CircleGeometry(rIn, 72), vm); planar(vanes.geometry); vanes.position.z = zV; g.add(vanes);
+    const bez = new THREE.Mesh(planar(new THREE.RingGeometry(rIn, R, 72, 1)), pm); bez.position.z = zB + 0.001; g.add(bez);
+    const wallM = k.painted(0x141517, 0.55, { metalness: 0.2 });
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn, zB - zV, 72, 1, true), new THREE.MeshStandardMaterial({ color: 0x141517, roughness: 0.55, side: THREE.BackSide })); wall.rotation.x = Math.PI / 2; wall.position.z = (zB + zV) / 2; g.add(wall);
+    const capS = k.cyl(rCap, zC - zV, wallM, 64); capS.rotation.x = Math.PI / 2; capS.position.z = (zC + zV) / 2; g.add(capS);
+    const cap = new THREE.Mesh(planar(new THREE.CircleGeometry(rCap, 64)), pm); cap.position.z = zC + 0.001; g.add(cap);
+    const gm = PH.glowOverlay(pp); if (gm) { k.rgbMats.push(gm); gm.userData.base = 0.45; const o = new THREE.Mesh(vanes.geometry, gm); o.position.z = zV + 0.0015; g.add(o); } }
+  else {
+  g.add(k.rbox(0.78, 0.7, 0.36, 0.08, body, 0, 0, 0.2));
+  g.add(k.rbox(0.86, 0.78, 0.06, 0.03, k.metal(0x2a2c30, 0.4), 0, 0, 0.04));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 10, 64), k.argbMat(0.9, { baseIntensity: 3.5 })); ring.position.z = 0.385; g.add(ring);
+  const cap = k.cyl(0.22, 0.02, k.plastic(0x101113, 0.3), 48); cap.rotation.x = Math.PI / 2; cap.position.z = 0.385; g.add(cap);
+  const lb = k.label(String(item.brand || '').toUpperCase().slice(0, 12), 0.3, 0.08, { fg: '#cfd3d8', font: 'bold 60px Arial' }); lb.position.z = 0.4; g.add(lb); }
+  // petit ventilateur VRM intégré (spécificité LF III)
+  const vf = k.fan({ size: 0.4, thick: 0.1, style: 'black' }); vf.rotation.y = 0; vf.position.set(-0.1, -0.46, 0.2); vf.rotation.x = Math.PI / 2; g.add(vf);
+  g.userData.tubeOut = [new THREE.Vector3(0.39, 0.12, 0.22), new THREE.Vector3(0.39, -0.12, 0.22)];
+  return g;
+}
+// Radiateur : longueur selon x centrée, ventilateurs côté -y (dessous quand monté en haut), épaisseur 38 mm (LF III)
+export function buildRadiator(k, item, L0) {
+  const g = new THREE.Group(); const n = Math.round(item.radiator / 120); const coreL = n * 1.2 + 0.06, L = coreL + 0.5, th = 0.38;
+  const finM = new THREE.MeshStandardMaterial({ map: T.fins('#2b2d31', [1, 1]), metalness: 0.6, roughness: 0.5 });
+  finM.map.repeat.set(n * 6, 1);
+  g.add(k.box(coreL, th, 1.2, finM, 0, 0, 0));
+  const tankM = k.painted(0x18191c, 0.4, { metalness: 0.5 });
+  g.add(k.rbox(0.25, th + 0.02, 1.26, 0.02, tankM, -coreL / 2 - 0.125, 0, 0));
+  g.add(k.rbox(0.25, th + 0.02, 1.26, 0.02, tankM, coreL / 2 + 0.125, 0, 0));
+  g.add(k.box(coreL, th + 0.01, 0.04, k.painted(0x141517, 0.4), 0, 0, 0.62)); g.add(k.box(coreL, th + 0.01, 0.04, k.painted(0x141517, 0.4), 0, 0, -0.62));
+  for (let i = 0; i < n; i++) { const f = k.fan({ size: 1.2, thick: 0.25, style: (L0 && L0.fan) || 'black', rgb: L0 && L0.fan ? !!L0.rgb : /RGB/i.test(item.name || ''), phase: i * 0.25 }); /* photo de ventilateur uniquement pour le modèle photographié (pas de texture d'un autre produit) */ f.rotation.x = Math.PI / 2; f.position.set(-coreL / 2 + 0.63 + i * 1.2, -th / 2 - 0.13, 0); g.add(f); }
+  g.userData.ports = [new THREE.Vector3(-coreL / 2 - 0.12, -th / 2, 0.25), new THREE.Vector3(-coreL / 2 - 0.12, -th / 2, -0.05)];
+  g.userData.L = L;
+  return g;
+}

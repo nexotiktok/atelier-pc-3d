@@ -1,0 +1,3166 @@
+{
+ "baldurs-gate-3": {
+  "1080p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/baldurs-gate-3-1080.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      207.5
+     ],
+     [
+      "RTX 5080 16 GB",
+      204.7
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      204.2
+     ],
+     [
+      "RTX 4080 16 GB",
+      202.9
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      200.7
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      200.6
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      199.5
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      198.2
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      198.2
+     ],
+     [
+      "RX 9070 16 GB",
+      195.7
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      193.0
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      187.0
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      184.5
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      184.1
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      178.6
+     ],
+     [
+      "RTX 5070 12 GB",
+      177.5
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      176.9
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      167.0
+     ],
+     [
+      "RTX 3080 10 GB",
+      156.8
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      136.7
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/baldurs-gate-3-1080.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      176.9
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      167.0
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      165.8
+     ],
+     [
+      "RTX 4070 12 GB",
+      165.1
+     ],
+     [
+      "RTX 3080 10 GB",
+      156.8
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      148.5
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      141.7
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      139.1
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      136.7
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      132.3
+     ],
+     [
+      "RTX 3070 8 GB",
+      128.1
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      126.5
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      124.0
+     ],
+     [
+      "RTX 5060 8 GB",
+      121.1
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      108.3
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      101.2
+     ],
+     [
+      "RTX 4060 8 GB",
+      97.1
+     ],
+     [
+      "RX 7600 8 GB",
+      96.3
+     ],
+     [
+      "Arc A770 16 GB",
+      92.4
+     ],
+     [
+      "Arc B580 12 GB",
+      90.8
+     ],
+     [
+      "RTX 3060 12 GB",
+      86.9
+     ]
+    ]
+   }
+  },
+  "1440p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/baldurs-gate-3-1440.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      198.3
+     ],
+     [
+      "RTX 5080 16 GB",
+      183.0
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      182.6
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      179.5
+     ],
+     [
+      "RTX 4080 16 GB",
+      178.7
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      173.1
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      172.4
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      169.4
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      159.8
+     ],
+     [
+      "RX 9070 16 GB",
+      155.1
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      151.9
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      143.0
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      141.7
+     ],
+     [
+      "RTX 5070 12 GB",
+      139.3
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      137.9
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      134.6
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      130.2
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      120.0
+     ],
+     [
+      "RTX 3080 10 GB",
+      118.9
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      100.0
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/baldurs-gate-3-1440.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      130.2
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      121.0
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      120.0
+     ],
+     [
+      "RTX 3080 10 GB",
+      118.9
+     ],
+     [
+      "RTX 4070 12 GB",
+      117.2
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      108.9
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      103.6
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      100.0
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      99.0
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      94.5
+     ],
+     [
+      "RTX 3070 8 GB",
+      91.2
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      88.8
+     ],
+     [
+      "RTX 5060 8 GB",
+      87.9
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      87.7
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      78.2
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      71.0
+     ],
+     [
+      "Arc A770 16 GB",
+      68.9
+     ],
+     [
+      "RX 7600 8 GB",
+      68.7
+     ],
+     [
+      "Arc B580 12 GB",
+      68.5
+     ],
+     [
+      "RTX 4060 8 GB",
+      67.7
+     ],
+     [
+      "RTX 3060 12 GB",
+      61.4
+     ]
+    ]
+   }
+  },
+  "2160p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/baldurs-gate-3-2160.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      136.3
+     ],
+     [
+      "RTX 5080 16 GB",
+      108.7
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      103.6
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      103.0
+     ],
+     [
+      "RTX 4080 16 GB",
+      102.4
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      98.5
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      97.9
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      97.5
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      88.1
+     ],
+     [
+      "RX 9070 16 GB",
+      87.5
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      86.8
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      85.7
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      78.3
+     ],
+     [
+      "RTX 5070 12 GB",
+      77.2
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      75.0
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      74.9
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      70.6
+     ],
+     [
+      "RTX 3080 10 GB",
+      69.3
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      65.2
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      52.8
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/baldurs-gate-3-2160.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      70.6
+     ],
+     [
+      "RTX 3080 10 GB",
+      69.3
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      65.2
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      64.9
+     ],
+     [
+      "RTX 4070 12 GB",
+      63.3
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      56.0
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      53.5
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      53.5
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      52.8
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      51.4
+     ],
+     [
+      "RTX 3070 8 GB",
+      51.4
+     ],
+     [
+      "RTX 5060 8 GB",
+      46.3
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      45.9
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      45.8
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      44.4
+     ],
+     [
+      "Arc B580 12 GB",
+      39.3
+     ],
+     [
+      "Arc A770 16 GB",
+      39.1
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      36.7
+     ],
+     [
+      "RX 7600 8 GB",
+      35.1
+     ],
+     [
+      "RTX 4060 8 GB",
+      35.0
+     ],
+     [
+      "RTX 3060 12 GB",
+      33.4
+     ]
+    ]
+   }
+  }
+ },
+ "counter-strike-2": {
+  "1080p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/counter-strike-2-1080.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      634.3
+     ],
+     [
+      "RTX 5080 16 GB",
+      544.2
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      526.6
+     ],
+     [
+      "RTX 4080 16 GB",
+      519.9
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      500.8
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      475.9
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      458.3
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      441.9
+     ],
+     [
+      "RTX 5070 12 GB",
+      428.0
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      416.8
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      412.1
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      399.5
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      397.8
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      397.1
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      395.8
+     ],
+     [
+      "RX 9070 16 GB",
+      381.3
+     ],
+     [
+      "RTX 3080 10 GB",
+      366.4
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      340.8
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      312.8
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      303.7
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/counter-strike-2-1080.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      397.1
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      374.6
+     ],
+     [
+      "RTX 3080 10 GB",
+      366.4
+     ],
+     [
+      "RTX 4070 12 GB",
+      342.2
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      312.8
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      310.9
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      303.7
+     ],
+     [
+      "RTX 3070 8 GB",
+      300.2
+     ],
+     [
+      "RTX 5060 8 GB",
+      279.0
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      257.5
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      256.6
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      254.6
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      252.3
+     ],
+     [
+      "RTX 4060 8 GB",
+      219.7
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      209.7
+     ],
+     [
+      "RTX 3060 12 GB",
+      189.8
+     ],
+     [
+      "Arc B580 12 GB",
+      178.8
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      168.9
+     ],
+     [
+      "RX 7600 8 GB",
+      167.2
+     ],
+     [
+      "Arc A770 16 GB",
+      146.0
+     ]
+    ]
+   }
+  },
+  "1440p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/counter-strike-2-1440.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      454.5
+     ],
+     [
+      "RTX 5080 16 GB",
+      407.1
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      363.7
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      358.7
+     ],
+     [
+      "RTX 4080 16 GB",
+      356.1
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      331.9
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      316.2
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      311.1
+     ],
+     [
+      "RTX 5070 12 GB",
+      298.8
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      279.1
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      276.4
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      272.8
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      265.6
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      263.3
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      262.0
+     ],
+     [
+      "RTX 3080 10 GB",
+      256.8
+     ],
+     [
+      "RX 9070 16 GB",
+      252.3
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      214.3
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      205.3
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      204.1
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/counter-strike-2-1440.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      279.1
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      260.2
+     ],
+     [
+      "RTX 3080 10 GB",
+      256.8
+     ],
+     [
+      "RTX 4070 12 GB",
+      227.9
+     ],
+     [
+      "RTX 3070 8 GB",
+      207.4
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      205.3
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      205.2
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      204.1
+     ],
+     [
+      "RTX 5060 8 GB",
+      188.8
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      173.6
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      168.0
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      167.6
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      161.7
+     ],
+     [
+      "RTX 4060 8 GB",
+      143.4
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      127.6
+     ],
+     [
+      "RTX 3060 12 GB",
+      127.6
+     ],
+     [
+      "Arc B580 12 GB",
+      124.9
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      107.2
+     ],
+     [
+      "RX 7600 8 GB",
+      105.4
+     ],
+     [
+      "Arc A770 16 GB",
+      103.5
+     ]
+    ]
+   }
+  },
+  "2160p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/counter-strike-2-2160.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      233.2
+     ],
+     [
+      "RTX 5080 16 GB",
+      222.2
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      192.2
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      181.6
+     ],
+     [
+      "RTX 4080 16 GB",
+      177.6
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      169.6
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      164.1
+     ],
+     [
+      "RTX 5070 12 GB",
+      157.8
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      155.3
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      140.8
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      136.8
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      136.6
+     ],
+     [
+      "RTX 3080 10 GB",
+      134.0
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      130.7
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      123.2
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      122.8
+     ],
+     [
+      "RX 9070 16 GB",
+      120.1
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      106.8
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      103.7
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      101.1
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/counter-strike-2-2160.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      140.8
+     ],
+     [
+      "RTX 3080 10 GB",
+      134.0
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      133.3
+     ],
+     [
+      "RTX 4070 12 GB",
+      112.5
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      107.7
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      106.8
+     ],
+     [
+      "RTX 3070 8 GB",
+      106.2
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      101.1
+     ],
+     [
+      "RTX 5060 8 GB",
+      97.5
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      89.0
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      83.8
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      82.5
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      78.0
+     ],
+     [
+      "Arc B580 12 GB",
+      72.7
+     ],
+     [
+      "RTX 4060 8 GB",
+      71.2
+     ],
+     [
+      "RTX 3060 12 GB",
+      64.8
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      59.9
+     ],
+     [
+      "Arc A770 16 GB",
+      56.1
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      53.2
+     ],
+     [
+      "RX 7600 8 GB",
+      52.3
+     ]
+    ]
+   }
+  }
+ },
+ "cyberpunk-2077": {
+  "1080p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/cyberpunk-2077-1080.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      234.8
+     ],
+     [
+      "RTX 5080 16 GB",
+      204.4
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      196.7
+     ],
+     [
+      "RTX 4080 16 GB",
+      194.4
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      188.3
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      185.9
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      185.0
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      185.0
+     ],
+     [
+      "RX 9070 16 GB",
+      172.2
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      169.4
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      167.3
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      159.4
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      159.3
+     ],
+     [
+      "RTX 5070 12 GB",
+      157.2
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      145.5
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      142.0
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      135.1
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      132.5
+     ],
+     [
+      "RTX 3080 10 GB",
+      130.4
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      114.1
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/cyberpunk-2077-1080.png",
+    "rows": [
+     [
+      "RX 7800 XT 16 GB",
+      135.1
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      132.5
+     ],
+     [
+      "RTX 3080 10 GB",
+      130.4
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      125.5
+     ],
+     [
+      "RTX 4070 12 GB",
+      119.4
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      116.7
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      116.4
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      115.8
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      114.1
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      111.5
+     ],
+     [
+      "RTX 3070 8 GB",
+      103.6
+     ],
+     [
+      "RTX 5060 8 GB",
+      102.2
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      98.2
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      97.6
+     ],
+     [
+      "Arc B580 12 GB",
+      92.1
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      89.0
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      84.9
+     ],
+     [
+      "RX 7600 8 GB",
+      78.6
+     ],
+     [
+      "RTX 4060 8 GB",
+      77.8
+     ],
+     [
+      "Arc A770 16 GB",
+      74.1
+     ],
+     [
+      "RTX 3060 12 GB",
+      68.5
+     ]
+    ]
+   }
+  },
+  "1440p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/cyberpunk-2077-1440.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      159.5
+     ],
+     [
+      "RTX 5080 16 GB",
+      137.6
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      130.7
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      130.4
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      128.7
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      122.6
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      122.6
+     ],
+     [
+      "RTX 4080 16 GB",
+      122.4
+     ],
+     [
+      "RX 9070 16 GB",
+      117.0
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      113.7
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      105.8
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      104.3
+     ],
+     [
+      "RTX 5070 12 GB",
+      104.2
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      97.5
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      94.6
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      90.5
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      87.9
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      85.2
+     ],
+     [
+      "RTX 3080 10 GB",
+      84.8
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      76.8
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/cyberpunk-2077-1440.png",
+    "rows": [
+     [
+      "RX 7800 XT 16 GB",
+      87.9
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      85.2
+     ],
+     [
+      "RTX 3080 10 GB",
+      84.8
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      80.5
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      77.2
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      76.8
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      76.5
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      75.1
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      72.8
+     ],
+     [
+      "RTX 4070 12 GB",
+      70.5
+     ],
+     [
+      "RTX 3070 8 GB",
+      64.8
+     ],
+     [
+      "Arc B580 12 GB",
+      62.3
+     ],
+     [
+      "RTX 5060 8 GB",
+      62.1
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      58.4
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      58.1
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      55.0
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      52.9
+     ],
+     [
+      "Arc A770 16 GB",
+      51.5
+     ],
+     [
+      "RX 7600 8 GB",
+      49.6
+     ],
+     [
+      "RTX 4060 8 GB",
+      44.1
+     ],
+     [
+      "RTX 3060 12 GB",
+      41.6
+     ]
+    ]
+   }
+  },
+  "2160p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/cyberpunk-2077-2160.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      74.3
+     ],
+     [
+      "RTX 5080 16 GB",
+      69.6
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      64.3
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      63.8
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      63.4
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      57.9
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      57.8
+     ],
+     [
+      "RX 9070 16 GB",
+      57.1
+     ],
+     [
+      "RTX 4080 16 GB",
+      56.8
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      53.2
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      52.7
+     ],
+     [
+      "RTX 5070 12 GB",
+      49.1
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      47.6
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      45.6
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      42.7
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      41.0
+     ],
+     [
+      "RTX 3080 10 GB",
+      40.8
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      39.5
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      35.1
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      34.9
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/cyberpunk-2077-2160.png",
+    "rows": [
+     [
+      "RTX 3080 10 GB",
+      40.8
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      39.5
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      35.3
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      35.3
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      35.1
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      34.9
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      33.6
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      33.0
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      32.8
+     ],
+     [
+      "RTX 3070 8 GB",
+      30.9
+     ],
+     [
+      "Arc B580 12 GB",
+      30.9
+     ],
+     [
+      "RTX 4070 12 GB",
+      29.7
+     ],
+     [
+      "RTX 5060 8 GB",
+      28.1
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      26.1
+     ],
+     [
+      "Arc A770 16 GB",
+      25.8
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      25.7
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      25.5
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      23.5
+     ],
+     [
+      "RX 7600 8 GB",
+      22.1
+     ],
+     [
+      "RTX 3060 12 GB",
+      18.4
+     ],
+     [
+      "RTX 4060 8 GB",
+      18.2
+     ]
+    ]
+   }
+  }
+ },
+ "elden-ring": {
+  "1080p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/elden-ring-1080.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      201.6
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      197.5
+     ],
+     [
+      "RTX 5080 16 GB",
+      196.1
+     ],
+     [
+      "RTX 4080 16 GB",
+      194.9
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      191.5
+     ],
+     [
+      "RTX 5070 12 GB",
+      189.4
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      187.8
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      174.7
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      172.4
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      169.6
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      168.1
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      167.9
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      166.5
+     ],
+     [
+      "RX 9070 16 GB",
+      160.9
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      154.6
+     ],
+     [
+      "RTX 3080 10 GB",
+      147.1
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      146.7
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      130.3
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      127.9
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      127.5
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/elden-ring-1080.png",
+    "rows": [
+     [
+      "RTX 4070 12 GB",
+      155.7
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      149.8
+     ],
+     [
+      "RTX 3080 10 GB",
+      147.1
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      146.7
+     ],
+     [
+      "RTX 5060 8 GB",
+      140.1
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      127.9
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      127.5
+     ],
+     [
+      "RTX 3070 8 GB",
+      119.1
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      118.5
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      118.5
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      118.3
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      113.4
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      110.7
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      107.5
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      107.2
+     ],
+     [
+      "Arc B580 12 GB",
+      104.9
+     ],
+     [
+      "RTX 4060 8 GB",
+      96.7
+     ],
+     [
+      "Arc A770 16 GB",
+      88.2
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      83.9
+     ],
+     [
+      "RX 7600 8 GB",
+      82.6
+     ],
+     [
+      "RTX 3060 12 GB",
+      81.8
+     ]
+    ]
+   }
+  },
+  "1440p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/elden-ring-1440.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      195.2
+     ],
+     [
+      "RTX 5080 16 GB",
+      190.9
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      180.1
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      176.5
+     ],
+     [
+      "RTX 4080 16 GB",
+      174.6
+     ],
+     [
+      "RTX 5070 12 GB",
+      153.7
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      153.0
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      141.0
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      139.9
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      136.2
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      132.2
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      130.2
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      129.3
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      124.9
+     ],
+     [
+      "RX 9070 16 GB",
+      121.9
+     ],
+     [
+      "RTX 3080 10 GB",
+      117.3
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      109.5
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      105.9
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      102.9
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      100.9
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/elden-ring-1440.png",
+    "rows": [
+     [
+      "RTX 4070 12 GB",
+      117.9
+     ],
+     [
+      "RTX 3080 10 GB",
+      117.3
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      110.9
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      109.5
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      105.9
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      100.9
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      99.2
+     ],
+     [
+      "RTX 5060 8 GB",
+      98.1
+     ],
+     [
+      "RTX 3070 8 GB",
+      92.6
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      86.2
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      85.8
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      85.5
+     ],
+     [
+      "Arc B580 12 GB",
+      84.4
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      82.4
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      79.9
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      78.3
+     ],
+     [
+      "RTX 4060 8 GB",
+      71.5
+     ],
+     [
+      "Arc A770 16 GB",
+      70.3
+     ],
+     [
+      "RTX 3060 12 GB",
+      62.6
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      61.6
+     ],
+     [
+      "RX 7600 8 GB",
+      60.5
+     ]
+    ]
+   }
+  },
+  "2160p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/elden-ring-2160.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      132.9
+     ],
+     [
+      "RTX 5080 16 GB",
+      126.1
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      110.4
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      105.9
+     ],
+     [
+      "RTX 4080 16 GB",
+      104.0
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      92.1
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      90.9
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      90.5
+     ],
+     [
+      "RTX 5070 12 GB",
+      88.9
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      79.5
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      79.2
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      78.8
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      76.8
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      75.0
+     ],
+     [
+      "RTX 3080 10 GB",
+      73.8
+     ],
+     [
+      "RX 9070 16 GB",
+      71.4
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      67.2
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      62.4
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      61.7
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      60.1
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/elden-ring-2160.png",
+    "rows": [
+     [
+      "RTX 3080 10 GB",
+      73.8
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      67.2
+     ],
+     [
+      "RTX 4070 12 GB",
+      66.9
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      62.6
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      62.1
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      61.7
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      60.1
+     ],
+     [
+      "RTX 5060 8 GB",
+      56.2
+     ],
+     [
+      "RTX 3070 8 GB",
+      56.1
+     ],
+     [
+      "Arc B580 12 GB",
+      54.5
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      49.5
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      49.3
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      46.9
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      46.8
+     ],
+     [
+      "Arc A770 16 GB",
+      44.7
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      44.4
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      43.4
+     ],
+     [
+      "RTX 4060 8 GB",
+      39.5
+     ],
+     [
+      "RTX 3060 12 GB",
+      37.2
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      34.6
+     ],
+     [
+      "RX 7600 8 GB",
+      34.0
+     ]
+    ]
+   }
+  }
+ },
+ "hogwarts-legacy": {
+  "1080p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/hogwarts-legacy-1080.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      155.7
+     ],
+     [
+      "RTX 5080 16 GB",
+      144.0
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      138.1
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      136.8
+     ],
+     [
+      "RTX 4080 16 GB",
+      134.7
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      128.3
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      128.2
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      128.1
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      127.1
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      117.6
+     ],
+     [
+      "RX 9070 16 GB",
+      116.7
+     ],
+     [
+      "RTX 5070 12 GB",
+      116.7
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      116.6
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      116.4
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      108.0
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      103.8
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      103.5
+     ],
+     [
+      "RTX 3080 10 GB",
+      94.6
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      89.7
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      84.6
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/hogwarts-legacy-1080.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      103.8
+     ],
+     [
+      "RTX 3080 10 GB",
+      94.6
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      92.4
+     ],
+     [
+      "RTX 4070 12 GB",
+      89.8
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      89.7
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      84.6
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      84.0
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      81.5
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      81.0
+     ],
+     [
+      "RTX 3070 8 GB",
+      80.3
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      79.1
+     ],
+     [
+      "RTX 5060 8 GB",
+      73.7
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      71.1
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      70.5
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      67.1
+     ],
+     [
+      "Arc B580 12 GB",
+      61.0
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      60.6
+     ],
+     [
+      "Arc A770 16 GB",
+      59.9
+     ],
+     [
+      "RTX 4060 8 GB",
+      58.3
+     ],
+     [
+      "RX 7600 8 GB",
+      57.3
+     ],
+     [
+      "RTX 3060 12 GB",
+      49.8
+     ]
+    ]
+   }
+  },
+  "1440p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/hogwarts-legacy-1440.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      115.1
+     ],
+     [
+      "RTX 5080 16 GB",
+      109.1
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      105.5
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      102.3
+     ],
+     [
+      "RTX 4080 16 GB",
+      100.9
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      98.6
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      98.5
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      98.0
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      94.8
+     ],
+     [
+      "RX 9070 16 GB",
+      92.0
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      90.3
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      86.3
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      83.0
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      82.1
+     ],
+     [
+      "RTX 5070 12 GB",
+      81.0
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      79.4
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      76.9
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      72.8
+     ],
+     [
+      "RTX 3080 10 GB",
+      69.9
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      60.5
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/hogwarts-legacy-1440.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      79.4
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      75.6
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      72.8
+     ],
+     [
+      "RTX 3080 10 GB",
+      69.9
+     ],
+     [
+      "RTX 4070 12 GB",
+      63.5
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      62.0
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      61.3
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      60.5
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      58.4
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      57.7
+     ],
+     [
+      "RTX 3070 8 GB",
+      56.2
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      51.7
+     ],
+     [
+      "RTX 5060 8 GB",
+      51.1
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      50.6
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      50.4
+     ],
+     [
+      "Arc B580 12 GB",
+      45.7
+     ],
+     [
+      "Arc A770 16 GB",
+      44.1
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      41.3
+     ],
+     [
+      "RTX 4060 8 GB",
+      40.6
+     ],
+     [
+      "RX 7600 8 GB",
+      40.1
+     ],
+     [
+      "RTX 3060 12 GB",
+      36.6
+     ]
+    ]
+   }
+  },
+  "2160p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/hogwarts-legacy-2160.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      73.0
+     ],
+     [
+      "RTX 5080 16 GB",
+      66.7
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      65.0
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      58.5
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      58.4
+     ],
+     [
+      "RTX 4080 16 GB",
+      57.9
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      57.8
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      56.7
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      56.2
+     ],
+     [
+      "RX 9070 16 GB",
+      55.1
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      53.5
+     ],
+     [
+      "RTX 5070 12 GB",
+      48.7
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      48.7
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      46.4
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      45.5
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      43.7
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      42.9
+     ],
+     [
+      "RTX 3080 10 GB",
+      41.0
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      38.4
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      33.6
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/hogwarts-legacy-2160.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      43.7
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      42.8
+     ],
+     [
+      "RTX 3080 10 GB",
+      41.0
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      38.4
+     ],
+     [
+      "RTX 4070 12 GB",
+      36.5
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      33.8
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      33.6
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      33.3
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      32.6
+     ],
+     [
+      "RTX 3070 8 GB",
+      32.3
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      32.1
+     ],
+     [
+      "Arc B580 12 GB",
+      29.8
+     ],
+     [
+      "RTX 5060 8 GB",
+      29.6
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      27.8
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      26.8
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      26.0
+     ],
+     [
+      "Arc A770 16 GB",
+      25.6
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      22.7
+     ],
+     [
+      "RX 7600 8 GB",
+      21.6
+     ],
+     [
+      "RTX 4060 8 GB",
+      20.7
+     ],
+     [
+      "RTX 3060 12 GB",
+      19.0
+     ]
+    ]
+   }
+  }
+ },
+ "monster-hunter-wilds": {
+  "1080p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/monster-hunter-wilds-1080.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      90.1
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      88.1
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      87.6
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      85.5
+     ],
+     [
+      "RTX 5080 16 GB",
+      84.7
+     ],
+     [
+      "RX 9070 16 GB",
+      80.9
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      79.1
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      78.6
+     ],
+     [
+      "RTX 4080 16 GB",
+      78.3
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      77.9
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      72.0
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      68.5
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      68.0
+     ],
+     [
+      "RTX 5070 12 GB",
+      67.1
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      65.5
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      62.0
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      62.0
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      61.6
+     ],
+     [
+      "RTX 3080 10 GB",
+      54.1
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      49.9
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/monster-hunter-wilds-1080.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      62.0
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      61.6
+     ],
+     [
+      "RTX 4070 12 GB",
+      59.2
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      58.5
+     ],
+     [
+      "RTX 3080 10 GB",
+      54.1
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      53.3
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      52.6
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      51.1
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      49.9
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      45.7
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      45.6
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      45.0
+     ],
+     [
+      "RTX 3070 8 GB",
+      43.6
+     ],
+     [
+      "RTX 5060 8 GB",
+      42.9
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      38.2
+     ],
+     [
+      "RX 7600 8 GB",
+      38.0
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      37.0
+     ],
+     [
+      "Arc B580 12 GB",
+      33.6
+     ],
+     [
+      "RTX 4060 8 GB",
+      32.9
+     ],
+     [
+      "RTX 3060 12 GB",
+      29.5
+     ],
+     [
+      "Arc A770 16 GB",
+      23.1
+     ]
+    ]
+   }
+  },
+  "1440p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/monster-hunter-wilds-1440.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      79.5
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      71.7
+     ],
+     [
+      "RTX 5080 16 GB",
+      71.6
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      71.2
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      69.9
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      66.4
+     ],
+     [
+      "RTX 4080 16 GB",
+      65.9
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      65.6
+     ],
+     [
+      "RX 9070 16 GB",
+      65.0
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      62.7
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      60.4
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      55.8
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      54.1
+     ],
+     [
+      "RTX 5070 12 GB",
+      53.5
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      52.8
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      52.1
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      49.8
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      49.1
+     ],
+     [
+      "RTX 3080 10 GB",
+      44.2
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      39.1
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/monster-hunter-wilds-1440.png",
+    "rows": [
+     [
+      "RX 6900 XT 16 GB",
+      49.8
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      49.1
+     ],
+     [
+      "RTX 4070 12 GB",
+      46.8
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      46.7
+     ],
+     [
+      "RTX 3080 10 GB",
+      44.2
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      41.8
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      40.8
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      40.4
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      39.1
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      36.1
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      35.4
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      35.3
+     ],
+     [
+      "RTX 3070 8 GB",
+      31.1
+     ],
+     [
+      "RTX 5060 8 GB",
+      30.0
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      29.1
+     ],
+     [
+      "Arc B580 12 GB",
+      26.7
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      24.8
+     ],
+     [
+      "RTX 3060 12 GB",
+      23.5
+     ],
+     [
+      "RX 7600 8 GB",
+      21.4
+     ],
+     [
+      "Arc A770 16 GB",
+      19.2
+     ]
+    ]
+   }
+  },
+  "2160p": {
+   "asus-radeon-rx-9070-xt-tuf-oc": {
+    "src": "https://www.techpowerup.com/review/asus-radeon-rx-9070-xt-tuf-oc/images/monster-hunter-wilds-2160.png",
+    "rows": [
+     [
+      "RTX 4090 24 GB",
+      55.4
+     ],
+     [
+      "RTX 5080 16 GB",
+      48.4
+     ],
+     [
+      "RX 7900 XTX 24 GB",
+      46.1
+     ],
+     [
+      "ASUS RX 9070 XT TUF 16 GB",
+      46.0
+     ],
+     [
+      "RX 9070 XT 16 GB",
+      45.8
+     ],
+     [
+      "RTX 4080 Super 16 GB",
+      44.1
+     ],
+     [
+      "RTX 4080 16 GB",
+      43.5
+     ],
+     [
+      "RTX 5070 Ti 16 GB",
+      43.2
+     ],
+     [
+      "RX 9070 16 GB",
+      41.3
+     ],
+     [
+      "RX 7900 XT 20 GB",
+      39.9
+     ],
+     [
+      "RTX 4070 Ti Super 16 GB",
+      38.3
+     ],
+     [
+      "RTX 3090 Ti 24 GB",
+      36.3
+     ],
+     [
+      "RTX 4070 Ti 12 GB",
+      35.1
+     ],
+     [
+      "RTX 5070 12 GB",
+      34.3
+     ],
+     [
+      "RX 7900 GRE 16 GB",
+      33.7
+     ],
+     [
+      "RTX 4070 Super 12 GB",
+      32.9
+     ],
+     [
+      "RX 7800 XT 16 GB",
+      31.4
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      31.1
+     ],
+     [
+      "RTX 3080 10 GB",
+      29.7
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      24.7
+     ]
+    ]
+   },
+   "sapphire-radeon-rx-9060-xt-nitro-oc": {
+    "src": "https://www.techpowerup.com/review/sapphire-radeon-rx-9060-xt-nitro-oc/images/monster-hunter-wilds-2160.png",
+    "rows": [
+     [
+      "RX 7800 XT 16 GB",
+      31.4
+     ],
+     [
+      "RX 6900 XT 16 GB",
+      31.1
+     ],
+     [
+      "RTX 3080 10 GB",
+      29.7
+     ],
+     [
+      "RTX 4070 12 GB",
+      29.4
+     ],
+     [
+      "RX 6800 XT 16 GB",
+      29.1
+     ],
+     [
+      "Sapphire RX 9060 XT Nitro+ 16 GB",
+      26.1
+     ],
+     [
+      "RX 7700 XT 12 GB",
+      25.7
+     ],
+     [
+      "RX 9060 XT 16 GB",
+      25.4
+     ],
+     [
+      "RTX 5060 Ti 16 GB",
+      24.7
+     ],
+     [
+      "RTX 5060 Ti 8 GB",
+      21.6
+     ],
+     [
+      "RTX 4060 Ti 16 GB",
+      21.4
+     ],
+     [
+      "RX 7600 XT 16 GB",
+      17.1
+     ],
+     [
+      "Arc B580 12 GB",
+      16.6
+     ],
+     [
+      "RTX 3060 12 GB",
+      14.8
+     ],
+     [
+      "RX 7600 8 GB",
+      14.3
+     ],
+     [
+      "RTX 5060 8 GB",
+      12.8
+     ],
+     [
+      "Arc A770 16 GB",
+      12.7
+     ],
+     [
+      "RTX 4060 Ti 8 GB",
+      12.4
+     ],
+     [
+      "RTX 3070 8 GB",
+      12.4
+     ],
+     [
+      "RTX 4060 8 GB",
+      11.7
+     ],
+     [
+      "RTX 3060 Ti 8 GB",
+      11.6
+     ]
+    ]
+   }
+  }
+ }
+}

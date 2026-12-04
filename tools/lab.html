@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#0d1117}#v{width:100%;height:100%}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<script src="../js/catalog-data.js"></script>
+<script src="../js/photo-index.js"></script></head><body><div id="v"></div>
+<script type="module">
+import { PCScene } from '../js/scene3d.js';
+import * as THREE from 'three';
+import { Kit } from '../js/3d/kit.js';
+import { look } from '../js/3d/looks.js';
+import { buildGPU } from '../js/3d/gpu.js';
+import { buildMobo } from '../js/3d/mobo.js';
+import { buildStick } from '../js/3d/ram.js';
+import { buildAir, buildPump, buildRadiator } from '../js/3d/cooler.js';
+import { buildPSU } from '../js/3d/psu.js';
+import { buildCase } from '../js/3d/case.js';
+import { setPhotoBase } from '../js/3d/photo.js';
+setPhotoBase('../');
+const s = new PCScene(document.getElementById('v')); s.noAdapt = true;
+const byId = Object.fromEntries(CATALOG.items.map(i => [i.id, i]));
+window.build = ids => { const b = {}; for (const [c, v] of Object.entries(ids)) b[c] = Array.isArray(v) ? v.map(x => byId[x]) : byId[v]; s.setBuild(b); s.frameView(); };
+// Pièce seule, présentée comme une photo produit (comparaison avec les photos LDLC)
+window.solo = (cat, id, view = 'a') => {
+  const it = byId[id]; s.setBuild({}); s.root.clear(); const k = s.kit = new Kit(s.rgb); let m;
+  if (cat === 'gpu') { m = buildGPU(k, it, look(id)); m.rotation.x = -Math.PI / 2; if (view === 'back') m.rotation.y = Math.PI; m.position.set(-it.length / 200, 0.9, 0); }
+  if (cat === 'mobo') { m = buildMobo(k, it, look(id)); m.position.set(-1.3, 3.3, 0); }
+  if (cat === 'ram') { m = new THREE.Group(); const a = buildStick(k, it, look(id)); a.rotation.x = -Math.PI / 2; m.add(a); m.rotation.y = -Math.PI / 2; m.position.y = 0.1; }
+  if (cat === 'cooler') { m = it.kind === 'air' ? buildAir(k, it, look(id)) : buildPump(k, it, look(id)); if (it.kind === 'air') { m.rotation.x = -Math.PI / 2; m.position.y = 0.05; } else m.position.y = 0.5; /* pompe seule : face vers l'objectif, comme sur la photo (et comme montée dans le boîtier) */ }
+  if (cat === 'case') { m = buildCase(k, it, look(id)).group; m.position.y = it.dims.h / 200; }
+  if (cat === 'fans') { const lk = look(id); m = k.fan({ size: 1.2, thick: 0.25, style: lk.fan || 'rs120', rgb: true }); m.position.y = 0.7; }
+  if (cat === 'aio') { m = new THREE.Group(); const r = buildRadiator(k, it, look(id)); r.rotation.x = -Math.PI / 2; r.position.set(0, 0.8, 0); m.add(r); const p = buildPump(k, it, look(id)); p.position.set(it.radiator / 200 + 0.8, 0.5, 0); m.add(p); }
+  if (cat === 'psu') { m = buildPSU(k, it, look(id)); m.position.y = 0.6; m.rotation.y = 0.6; }
+  s.root.add(m); s.root.position.set(0, 0, 0); s.spinners = k.spinners; s.rgbMats = k.rgbMats; s._glowSet = new Set(k.rgbMats); s.dims = { W: 2, H: 3, D: 4 };
+  const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()).length();
+  const dir = { f34: [0.95, 0.35, 0.75], f34t: [0.95, 0.5, -0.8], bk34: [0.3, 0.75, -0.9], r34: [-0.95, 0.35, 0.75], px: [1.25, 0.12, 0.02], pz: [0.02, 0.12, 1.25], a: [0.55, 0.45, 0.95], front: [0, 0, 1.25], back: [0, 0, 1.25], edge: [0.35, 1.0, 0.45], top: [0, 1.25, 0.01], side: [1.2, 0.2, 0.3] }[view] || [0.55, 0.45, 0.95];
+  const f = cat === 'mobo' || cat === 'case' ? 1.25 : 1; s.camera.position.set(c.x + sz * dir[0] * f, c.y + sz * dir[1] * f, c.z + sz * dir[2] * f); s.controls.target.copy(c); s.controls.update();
+};
+window.__scene = s; window.__ready = true;
+</script></body></html>

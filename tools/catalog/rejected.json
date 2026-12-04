@@ -1,0 +1,224 @@
+[
+{
+"id": "PB00757002",
+"title": "Gigabyte GeForce RTX 5060 GAMING OC V2 8G",
+"cat": "gpu",
+"why": "puce / longueur / consommation absentes"
+},
+{
+"id": "PB00666523",
+"title": "Gigabyte AORUS GeForce RTX 5090 XTREME WATERFORCE 32G",
+"cat": "gpu",
+"why": "puce / longueur / consommation absentes"
+},
+{
+"id": "PB00741974",
+"title": "Textorm 32 Go DDR5 ECC Registered 5600 MHz",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00647887",
+"title": "Corsair Dominator Titanium DDR5 - Kit d'éclairage Blanc",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00647889",
+"title": "Corsair Dominator Titanium DDR5 - Kit d'éclairage Gris",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00712990",
+"title": "Corsair Vengeance RGB DDR5 Series - Kit d'éclairage Blanc",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00712988",
+"title": "Corsair Vengeance RGB DDR5 Series - Kit d'éclairage Noir",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00712989",
+"title": "Corsair Vengeance RGB DDR5 Series - Kit d'éclairage Gris",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00684865",
+"title": "G.Skill G5 128 Go (8 x 16 Go) DDR5 ECC Registered 6000 MHz CL30",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00684894",
+"title": "G.Skill G5 Neo 128 Go (4 x 32 Go) DDR5 ECC Registered 6400 MHz CL32",
+"cat": "ram",
+"why": "type / fréquence / barrettes absents"
+},
+{
+"id": "PB00577709",
+"title": "Lenovo ThinkSystem 450W 230V Titanium Hot-Swap Power Supply (4P57A78356)",
+"cat": "psu",
+"why": "puissance / longueur absentes"
+},
+{
+"id": "PB00179655",
+"title": "Mini-Box 192w AC-DC (12v/16A) + Câble d'alimentation",
+"cat": "psu",
+"why": "puissance / longueur absentes"
+},
+{
+"id": "PB00543566",
+"title": "Textorm TXNC2U65-8H2P",
+"cat": "case",
+"why": "cotes boîtier incomplètes (format CM / GPU max / ventirad max / alim / dimensions)"
+},
+{
+"id": "PB00543558",
+"title": "Textorm TXNC2U65-8HG",
+"cat": "case",
+"why": "cotes boîtier incomplètes (format CM / GPU max / ventirad max / alim / dimensions)"
+},
+{
+"id": "PB00543542",
+"title": "Textorm TXRC2U57-4HG",
+"cat": "case",
+"why": "cotes boîtier incomplètes (format CM / GPU max / ventirad max / alim / dimensions)"
+},
+{
+"id": "PB00543545",
+"title": "Textorm TXRC4U45-8H",
+"cat": "case",
+"why": "cotes boîtier incomplètes (format CM / GPU max / ventirad max / alim / dimensions)"
+},
+{
+"id": "PB00543554",
+"title": "Textorm TXRC4U45-8HGS",
+"cat": "case",
+"why": "cotes boîtier incomplètes (format CM / GPU max / ventirad max / alim / dimensions)"
+},
+{
+"id": "PB00448821",
+"title": "Aerocool Graphite ARGB",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00718327",
+"title": "Aerocool P500B DIGI (Blanc)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00718326",
+"title": "Aerocool P500B DIGI (Noir)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00716709",
+"title": "Aerocool P500C Evo (Blanc)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00716708",
+"title": "Aerocool P500C Evo (Noir)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00502293",
+"title": "Aerocool Prism G V2",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00726516",
+"title": "be quiet! Light Base 500 (Noir)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00749040",
+"title": "be quiet! Light Base 600 LX (Noir)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00653095",
+"title": "be quiet! Pure Base 501 Airflow - Blanc",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00653089",
+"title": "be quiet! Pure Base 501 Airflow - Noir",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00672840",
+"title": "be quiet! Pure Base 501 LX (Noir)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00225571",
+"title": "be quiet! Pure Base 600 Window Noir",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00225568",
+"title": "be quiet! Pure Base 600 Window Orange",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00570221",
+"title": "be quiet! Shadow Base 800 DX - Blanc",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00391467",
+"title": "be quiet! Silent Base 802 (Noir)",
+"cat": "case",
+"why": "pas de prix affiché"
+},
+{
+"id": "PB00522251",
+"title": "Chieftec Boîtier 19\" rackable 2U profondeur 457 mm",
+"cat": "case",
+"why": "cotes boîtier incomplètes (format CM / GPU max / ventirad max / alim / dimensions)"
+},
+{
+"id": "PB00513006",
+"title": "Chieftec Boîtier 19\" rackable 2U profondeur 557 mm",
+"cat": "case",
+"why": "cotes boîtier incomplètes (format CM / GPU max / ventirad max / alim / dimensions)"
+},
+{
+"id": "PB00717295",
+"title": "ASUS ROG RYUJIN III WB - Blanc",
+"cat": "aio",
+"why": "sockets / hauteur / radiateur absents"
+},
+{
+"id": "PB00717279",
+"title": "ASUS ROG RYUJIN III WB - Noir",
+"cat": "aio",
+"why": "sockets / hauteur / radiateur absents"
+},
+{
+"id": "PB00701939",
+"title": "Corsair Module d'écran LCD NAUTILUS RS (Noir)",
+"cat": "cooler",
+"why": "sockets / hauteur / radiateur absents"
+}
+]

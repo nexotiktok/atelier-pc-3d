@@ -1,0 +1,14 @@
+assets/photos/
+assets/photos-extra/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.bak
+screenshots/
+tools/fps/charts/
+tools/fps/charts-th/
+tools/**/*.png
+tools/**/*.jpg
+tools/**/*.webp
+.DS_Store
