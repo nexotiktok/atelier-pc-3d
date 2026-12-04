@@ -67,6 +67,11 @@ def bake(pid, face, spec):
         thr_w, v0, v1, u0, u1, gv = spec['whitefill']; r0, r1 = int(v0 * alb.shape[0]), int(v1 * alb.shape[0]); c0, c1 = int(u0 * alb.shape[1]), int(u1 * alb.shape[1])
         sub = alb[r0:r1, c0:c1]; wm = (sub.min(axis=2) >= thr_w).astype(np.uint8); wm = cv2.GaussianBlur(cv2.dilate(wm, np.ones((2, 2), np.uint8)).astype(np.float32), (0, 0), 0.8)[..., None]
         alb = alb.copy(); alb[r0:r1, c0:c1] = (sub.astype(np.float32) * (1 - wm) + gv * wm).astype(np.uint8)
+    if spec.get('ringcap'):  # [u, v, r, rMoyeu, seuil, pente] (r en fraction de la largeur) : ailettes claires vues entre les pales → assombries (photo de face rétro-éclairée) ; moyeu et cadre intacts
+        cu, cv, rr, rh, knee, slope = spec['ringcap']; hh, ww = alb.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww]; d = np.hypot(xx - cu * ww, yy - cv * hh)
+        ring = ((d < rr * ww) & (d > rh * ww)).astype(np.float32); ring = cv2.GaussianBlur(ring, (0, 0), 3)[..., None]
+        f = alb.astype(np.float32); capd = np.where(f > knee, knee + (f - knee) * slope, f); capd = capd.mean(axis=2, keepdims=True).repeat(3, 2) * 0.5 + capd * 0.5  # désature aussi (pas de reflet bleuté)
+        alb = np.clip(f * (1 - ring) + capd * ring, 0, 255).astype(np.uint8)
     if spec.get('flatten'):  # atténue les basses fréquences (intérieur vu à travers une maille, dégradés de studio) en gardant le grain
         sg, keep = spec['flatten']; f = alb.astype(np.float32); bl = cv2.GaussianBlur(f, (0, 0), sg); mu = bl.reshape(-1, 3).mean(0)
         alb = np.clip(f - bl + mu + (bl - mu) * keep, 0, 255).astype(np.uint8)

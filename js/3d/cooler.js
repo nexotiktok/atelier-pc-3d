@@ -20,6 +20,7 @@ export function buildAir(k, item, L0) {
   for (const x of twX) {
     const mats = []; for (let i = 0; i < n; i++) mats.push(new THREE.Matrix4().makeTranslation(x, 0, z0 + i * (z1 - z0) / (n - 1)));
     g.add(k.instanced(finGeo, finM, mats));
+    g.add(k.box(twD - 0.05, twW - 0.05, z1 - z0, k.plastic(0x050506, 0.9), x, 0, (z0 + z1) / 2)); // cœur sombre : entre les ailettes on voit l'empilement, pas le décor à travers
     g.add(k.rbox(twD + 0.02, twW + 0.02, 0.018, 0.006, topM, x, 0, H - 0.01));
     // capuchons de caloducs sur le dessus
     for (let p = 0; p < lk.pipes; p++) { const c = k.cyl(0.032, 0.02, pipeM, 12); c.rotation.x = Math.PI / 2; c.position.set(x + (p % 2 ? 0.08 : -0.08), -0.45 + p * (0.9 / (lk.pipes - 1)), H + 0.01); g.add(c); }
@@ -39,7 +40,8 @@ export function buildAir(k, item, L0) {
   // face avant = photo produit (ventilateur, tranche des ailettes, caloducs), silhouette réelle
   const ph = PH.photo(item.id, 'front');
   if (ph && !lk.rgb) { // (version A-RGB : ventilateurs 3D pilotables plutôt qu'un disque arc-en-ciel figé)
-    const fw = H * ph.aspect; const sl = PH.slab(ph, fw, H, 0.03, { bump: 0.8, glow: 0.1, metal: 0.3, bevel: 0.004, alpha: true });
+    const fw = H * ph.aspect; const sl = PH.slab(ph, fw, H, 0.03, { bump: 0.8, glow: lk.photoGlow ?? 0.1, metal: lk.photoMetal ?? 0.3, bevel: 0.004, alpha: true }); /* version noire : peu d'émission, sinon la façade paraît grise dans un boîtier clair */
+    if (lk.photoTint) sl.material[0].color.setScalar(lk.photoTint); /* photo de studio sur-exposée par l'éclairage du boîtier : ramène le noir mat du produit */
     // dalle dans le plan (y,z) face à +x : X→-y… on oriente la photo pour qu'elle se lise depuis l'avant
     sl.geometry.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
     sl.position.set(fans[fans.length - 1] + 0.13, -fw / 2, 0); g.add(sl);
