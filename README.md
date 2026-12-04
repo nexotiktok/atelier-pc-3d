@@ -103,8 +103,16 @@ rendu ou asset d'un autre configurateur (BuildCores, darkFlash, etc.) n'est util
 ### Licences des ressources 3D
 - three.js r170 et ses addons (OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, GTAOPass, OutputPass, ShaderPass,
   RoomEnvironment, RoundedBoxGeometry, BufferGeometryUtils, SimplexNoise, shaders associés) : licence MIT, © three.js authors.
-- Aucun modèle 3D tiers : toutes les géométries sont générées par code ; textures procédurales sur canvas (`js/3d/textures.js`)
-  + textures cuites depuis les photos produit (voir « Provenance des images » ci-dessus, non libres de droits).
+- `vendor/three/addons/loaders/GLTFLoader.js` (three.js r170) : licence MIT, © three.js authors.
+- Géométries générées par code, sauf les modèles glTF de `assets/models/` listés ci-dessous ; textures procédurales sur canvas
+  (`js/3d/textures.js`) + textures cuites depuis les photos produit (voir « Provenance des images » ci-dessus, non libres de droits).
+- `assets/models/textorm-t120.glb` (ventirad Textorm T120, PB00765346) : dérivé de « CPU tower cooler, 120 mm fan, 4 heat pipes »
+  par Innerscene (https://www.innerscene.com/library, fichier signé « Authored by Innerscene Corp … dedicated under CC0 1.0 Universal »),
+  **CC0 1.0** (domaine public, crédit non requis, donné ici par courtoisie). Retravaillé sous Blender 5.3 (module bpy, script
+  `tools/blender/textorm_t120.py`, modifications également CC0) : seul le cadre du ventilateur d'origine est conservé ; pales en
+  faucille, moyeu, caloducs en U, base rainurée, ailettes, embouts sertis et clips fil remodélisés d'après les photos LDLC de la SKU
+  (aucune photo/texture embarquée). Logo du moyeu = texte « TEXTORM » (pas d'image de marque). Hauteur calée sur la fiche (148 mm),
+  autres cotes relevées sur photo (≈ ±3 mm) ; profondeur des ailettes (50 mm) non publiée, approximative.
 - Aucun asset BuildCores/darkFlash ni d'un autre configurateur n'est utilisé.
 
 ## 3D : exact vs approximatif

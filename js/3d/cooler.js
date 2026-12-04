@@ -3,10 +3,49 @@ import * as THREE from 'three';
 import * as T from './textures.js';
 import { MM } from './kit.js';
 import * as PH from './photo.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// Modèles glTF (assets/models/, licences dans le README) : chargés une fois, clonés à chaque reconstruction.
+const glbCache = new Map();
+function loadGLB(file) {
+  if (!glbCache.has(file)) glbCache.set(file, new GLTFLoader().loadAsync(new URL('../../assets/models/' + file, import.meta.url).href));
+  return glbCache.get(file);
+}
+// Matériaux du kit par nom de matériau glTF (même éclairage/environnement que le reste de la scène)
+function glbMats(k, lk) {
+  return {
+    t120_alu_fin: k.std(lk.fins ?? 0xd9dde1, { metalness: 0.45, roughness: 0.4 }), // alu brut clair (photo), peu métallique sinon le boîtier sombre le noircit
+    t120_alu_base: k.metal(0xc4c9ce, 0.4),
+    t120_copper: k.metal(lk.pipeCol ?? 0xd08a60, 0.3),
+    t120_frame: k.plastic(lk.frame ?? 0x252628, 0.66),
+    t120_blade: k.plastic(lk.blade ?? 0x131415, 0.55),
+    t120_wire: k.metal(0x1b1b1d, 0.45),
+  };
+}
+// Ventirad issu d'un glTF (repère du fichier : mètres, Z vers le haut, ventilateur soufflant vers +X, nœud « rotor » = pales, axe local Z)
+function buildGLBAir(k, item, lk) {
+  const g = new THREE.Group(); g.userData.glb = lk.glb;
+  const S = 1000 * MM; // m -> unités scène
+  loadGLB(lk.glb).then(gltf => {
+    const m = gltf.scene.clone(true); const mats = glbMats(k, lk);
+    const box = new THREE.Box3().setFromObject(m); const s = S * (item.height / ((box.max.z - box.min.z) * 1000)); // hauteur = cote de la fiche
+    m.scale.setScalar(s);
+    m.traverse(o => { if (o.isMesh) { o.material = mats[o.material.name] || o.material; k.sh(o); } });
+    const rotor = m.getObjectByName('rotor');
+    if (rotor) { // pivot : la rotation locale Z du rotor = axe du ventilateur
+      const piv = new THREE.Group(); piv.position.copy(rotor.position); piv.quaternion.copy(rotor.quaternion); rotor.parent.add(piv); piv.add(rotor);
+      rotor.position.set(0, 0, 0); rotor.quaternion.identity(); k.spinners.push(rotor);
+      if (lk.hubText) { const rb = new THREE.Box3().setFromObject(rotor); const lb = k.label(lk.hubText, 0.026, 0.0065, { fg: '#66686c', font: '500 44px Arial' }); lb.position.set(0, -0.0075, rb.max.z + 0.0002); lb.userData.keep = true; rotor.add(lb); }
+    }
+    g.add(m); g.updateMatrixWorld(true); k.refresh?.();
+  }).catch(e => console.warn('glTF', lk.glb, e));
+  return g;
+}
 
 // Ventirad, repère : base sur le CPU à z=0, hauteur vers +z ; flux d'air selon +x.
 export function buildAir(k, item, L0) {
   const lk = Object.assign({ fins: 0xb8c0c8, top: 0x15161a, fan: 'black', rgb: false, towers: 2, pipes: 6 }, L0);
+  if (lk.glb) return buildGLBAir(k, item, lk);
   const g = new THREE.Group(); const H = item.height * MM;
   const finM = k.std(lk.fins, { metalness: lk.finMetal ?? 0.65, roughness: lk.finRough ?? 0.55, envMapIntensity: lk.finEnv ?? 1 }) /* ailettes noires anodisées : peu métalliques, sinon le ciel d'environnement les bleuit */, topM = k.painted(lk.top, 0.35, { metalness: 0.6 });
   const pipeM = k.metal(lk.pipeCol ?? 0xb7b2aa, 0.34); // nickelé satiné (pas de chrome miroir)

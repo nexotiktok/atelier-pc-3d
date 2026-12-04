@@ -149,7 +149,7 @@ export class PCScene {
   _usedTextures() { const u = new Set(); this.root.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture) u.add(v); } }); return u; }
   setBuild(b) {
     this._dispose();
-    const k = this.kit = new Kit(this.rgb);
+    const k = this.kit = new Kit(this.rgb); k.refresh = () => { if (this._paused) this.renderOnce(); }; // modèles glTF chargés en différé
     this.glassMeshes = []; this.over = [];
     if (!b.case) { this.dims = null; this.interior.intensity = 0; this._flushMats(); PH.retainOnly(new Set()); T.retainOnly(new Set()); return; }
     const aioF = b.cooler && b.cooler.kind === 'aio' && !(b.case.radTop || []).includes(b.cooler.radiator) && (b.case.radFront || []).includes(b.cooler.radiator);
