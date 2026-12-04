@@ -43,7 +43,7 @@ export const LOOKS = {
   PB00672696: { style: 'bq', fins: 0x1a1b1d, top: 0x121314, fan: 'bq', rgb: false, towers: 1, pipes: 4 },
   PB00672815: { style: 'bq', fins: 0xb9c0c7, top: 0x141516, fan: 'bq', rgb: false, towers: 1, pipes: 6 },
   PB00606846: { fins: 0x070708, top: 0x141517, fan: 'black', rgb: false, towers: 1, pipes: 4, pipeCol: 0x1a1a1c, finMetal: 0.0, finRough: 0.85, finEnv: 0.04, baseCol: 0x1a1a1c, photoGlow: 0.02, photoMetal: 0.1, photoTint: 0.55 }, /* Arctic Freezer 36 Black : tour + caloducs noirs (photo LDLC) */
-  PB00606845: { fins: 0xb8bec4, top: 0x151618, fan: 'black', rgb: false, towers: 1, pipes: 4 }, /* Arctic Freezer 36 : tour unique alu, capot noir (photo LDLC) */
+  PB00606845: { fins: 0xb8bec4, top: 0x8c9298, fan: 'black', rgb: false, towers: 1, pipes: 4, photoGlow: 0.03, photoMetal: 0.1, photoTint: 0.6 }, /* dessus = ailette alu (photo LDLC 0) */ /* Arctic Freezer 36 : tour unique alu, capot noir (photo LDLC) */
   PB00714756: { fins: 0x0b0c0d, top: 0x141517, fan: 'black', rgb: false, towers: 1, pipes: 4, finMetal: 0.1, finRough: 0.75, finEnv: 0.12, baseCol: 0x1a1a1c }, /* Hyper 212 3DHP noir */
   PB00681208: { style: 'lf3', fan: 'arctic', rgb: true }, PB00686433: { style: 'lf3', fan: 'arctic', rgb: true },
   // ---- Ventilateurs ----

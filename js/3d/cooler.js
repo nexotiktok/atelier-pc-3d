@@ -40,7 +40,7 @@ export function buildAir(k, item, L0) {
   // face avant = photo produit (ventilateur, tranche des ailettes, caloducs), silhouette réelle
   const ph = PH.photo(item.id, 'front');
   if (ph && !lk.rgb) { // (version A-RGB : ventilateurs 3D pilotables plutôt qu'un disque arc-en-ciel figé)
-    const fw = H * ph.aspect; const sl = PH.slab(ph, fw, H, 0.03, { bump: 0.8, glow: lk.photoGlow ?? 0.1, metal: lk.photoMetal ?? 0.3, bevel: 0.004, alpha: true }); /* version noire : peu d'émission, sinon la façade paraît grise dans un boîtier clair */
+    const fw = H * ph.aspect; const sl = PH.slab(ph, fw, H, 0.03, { sideMat: k.painted(0x141517, 0.6) /* tranche = cadre noir du ventilateur, pas la couleur moyenne (cuivrée) */, bump: 0.8, glow: lk.photoGlow ?? 0.1, metal: lk.photoMetal ?? 0.3, bevel: 0.004, alpha: true }); /* version noire : peu d'émission, sinon la façade paraît grise dans un boîtier clair */
     if (lk.photoTint) sl.material[0].color.setScalar(lk.photoTint); /* photo de studio sur-exposée par l'éclairage du boîtier : ramène le noir mat du produit */
     // dalle dans le plan (y,z) face à +x : X→-y… on oriente la photo pour qu'elle se lise depuis l'avant
     sl.geometry.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
