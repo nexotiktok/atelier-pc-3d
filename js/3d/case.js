@@ -4,6 +4,95 @@ import * as T from './textures.js';
 import { MM } from './kit.js';
 import * as PH from './photo.js';
 
+// Géométries creuses réutilisables : chaque alvéole est un vrai anneau hexagonal extrudé.
+function hexRingGeometry(axis = 'x', radius = 0.035, wall = 0.005, depth = 0.008) {
+  const vertices = [];
+  const indices = [];
+  const loop = (normal, r, i) => {
+    const a = i * Math.PI / 3 + Math.PI / 6;
+    const u = Math.cos(a) * r, v = Math.sin(a) * r;
+    return axis === 'x' ? [normal, u, v] : [u, normal, v];
+  };
+  for (const normal of [-depth / 2, depth / 2]) {
+    for (const r of [radius, radius - wall]) {
+      for (let i = 0; i < 6; i++) vertices.push(...loop(normal, r, i));
+    }
+  }
+  const quad = (a, b, d, e) => {
+    indices.push(a, b, d, a, d, e);
+  };
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    // outer wall, inner wall, front rim, rear rim
+    quad(i, j, 6 + j, 6 + i);
+    quad(12 + j, 12 + i, 18 + i, 18 + j);
+    quad(6 + i, 6 + j, 18 + j, 18 + i);
+    quad(j, i, 12 + i, 12 + j);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+function addHexPanel(parent, axis, center, spanA, spanB, pitch, radius, wall, depth, material) {
+  const columns = Math.max(1, Math.floor(spanA / pitch));
+  const rows = Math.max(1, Math.floor(spanB / (pitch * 0.866)));
+  const geo = hexRingGeometry(axis, radius, wall, depth);
+  const mesh = new THREE.InstancedMesh(geo, material, columns * rows);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < columns; col++) {
+      const a = (col - (columns - 1) / 2) * pitch + (row % 2 ? pitch * 0.5 : 0);
+      const b = (row - (rows - 1) / 2) * pitch * 0.866;
+      if (axis === 'x') dummy.position.set(center[0], center[1] + a, center[2] + b);
+      else dummy.position.set(center[0] + a, center[1], center[2] + b);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(n++, dummy.matrix);
+    }
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  parent.add(mesh);
+  return mesh;
+}
+
+// Pyramide fermée à quatre pans. Les triangles sont indépendants pour garder des arêtes nettes.
+function makeDK351ScaleGeometry() {
+  const base = [
+    [0, -0.5, -0.5], [0, 0.5, -0.5],
+    [0, 0.5, 0.5], [0, -0.5, 0.5]
+  ];
+  const tip = [1, 0, 0];
+  const faces = [
+    [base[0], base[1], tip],
+    [base[1], base[2], tip],
+    [base[2], base[3], tip],
+    [base[3], base[0], tip],
+    [base[0], base[2], base[1]],
+    [base[0], base[3], base[2]]
+  ];
+  const positions = [], indices = [];
+  for (let f = 0; f < faces.length; f++) {
+    const start = positions.length / 3;
+    for (const p of faces[f]) positions.push(...p);
+    indices.push(start, start + 1, start + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  // Chaque côté reçoit un matériau PBR distinct ; les deux triangles arrière restent noirs.
+  for (let f = 0; f < 6; f++) geo.addGroup(f * 3, 3, f === 4 || f === 5 ? 4 : f);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
+}
+
 const perfMat = (kind, rx, ry, color, o = {}) => new THREE.MeshStandardMaterial({ color, alphaMap: T.perforation(kind, [rx, ry]), alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.55, roughness: 0.5, ...o });
 
 export function buildCase(k, item, L0, opts = {}) {
@@ -20,7 +109,12 @@ export function buildCase(k, item, L0, opts = {}) {
   // dessus : mesh perforé fin + cadre
   const topFrame = k.roundRect(D, W, 0.04); topFrame.holes.push(k.roundRect(D - 0.5, W - 0.35, 0.03, -0.05, 0));
   const tf = k.extrude(topFrame, t, body, 0.006); tf.rotation.x = -Math.PI / 2; tf.position.y = H / 2 - t; g.add(tf);
-  const tm = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.5, W - 0.35), white ? new THREE.MeshStandardMaterial({ map: T.microMesh('#e6e8ea', '#8d9196', [(D - 0.5) * 12, (W - 0.35) * 12]), roughness: 0.6, metalness: 0.1 }) : perfMat('fine', (D - 0.5) * 3, (W - 0.35) * 3, 0x0e0f11)); tm.rotation.x = -Math.PI / 2; tm.position.set(-0.05, H / 2 - 0.012, 0); g.add(tm);
+  if (lk.kind === 'dk351') {
+    const filterMetal = k.metal(0x343a42, 0.48);
+    addHexPanel(g, 'y', [-0.05, H / 2 - 0.012, 0], D - 0.54, W - 0.39, 0.075, 0.034, 0.004, 0.009, filterMetal);
+  } else {
+    const tm = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.5, W - 0.35), white ? new THREE.MeshStandardMaterial({ map: T.microMesh('#e6e8ea', '#8d9196', [(D - 0.5) * 12, (W - 0.35) * 12]), roughness: 0.6, metalness: 0.1 }) : perfMat('fine', (D - 0.5) * 3, (W - 0.35) * 3, 0x0e0f11)); tm.rotation.x = -Math.PI / 2; tm.position.set(-0.05, H / 2 - 0.012, 0); g.add(tm);
+  }
   // fond
   g.add(k.box(D, t, W, body, 0, bY + t / 2, 0));
   // arrière : plaque avec découpe E/S, grille ventilateur, caches PCI
@@ -98,78 +192,72 @@ export function buildCase(k, item, L0, opts = {}) {
   const frontFanSlots = []; { let y = H / 2 - 0.28 - 0.6; const minY = (lk.kind === 'h5flow' || lk.kind === 'frame4000d' || lk.kind === 'north' || lk.kind === 'dk351') ? -H / 2 + 0.72 : shroudTop + 0.6; while (lk.kind !== 'o11xl' && y >= minY && frontFanSlots.length < 3) { frontFanSlots.push(y); y -= 1.22; } }
   const phF = lk.kind === 'dk351' ? null : PH.photo(item.id, 'front');
   if (lk.kind === 'dk351') {
-    // DK351 : façade à facettes en relief (inspirée du motif « dragon scale » officiel).
-    const backer = k.painted(0x090b0d, 0.78, { metalness: 0.18 });
-    g.add(k.box(0.036, H - 0.035, W - 0.035, backer, fx - 0.002, 0, 0));
+    // Support structure and open honeycomb: openings stay visible behind the three ARGB fans.
+    const intakeFrame = k.painted(0x101317, 0.72, { metalness: 0.32 });
+    g.add(k.box(0.026, H - 0.08, 0.018, intakeFrame, fx - 0.055, 0, -W / 2 + 0.009));
+    g.add(k.box(0.026, H - 0.08, 0.018, intakeFrame, fx - 0.055, 0, W / 2 - 0.009));
+    g.add(k.box(0.026, 0.018, W - 0.035, intakeFrame, fx - 0.055, H / 2 - 0.04, 0));
+    g.add(k.box(0.026, 0.018, W - 0.035, intakeFrame, fx - 0.055, -H / 2 + 0.04, 0));
+    const intakeMesh = k.metal(0x252b32, 0.52, { roughness: 0.66 });
+    addHexPanel(g, 'x', [fx - 0.06, 0, 0], H - 0.12, W - 0.09, 0.078, 0.034, 0.0045, 0.009, intakeMesh);
 
-    // Sous-couche d'admission d'air sombre, visible entre les facettes.
-    const intakeMat = perfMat('fine', W * 34, H * 34, 0x22262b, { metalness: 0.32, roughness: 0.72 });
-    const intake = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.055, H - 0.055), intakeMat);
-    intake.rotation.y = Math.PI / 2;
-    intake.position.set(fx + 0.0175, 0, 0);
-    g.add(intake);
-
-    // Une pyramide tronquée visuellement par quatre pans plats, répétée en grille.
-    // Les triangles sont non-indexés afin de conserver des arêtes nettes, comme une tôle emboutie.
-    const positions = [], colors = [];
-    const corners = [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5]];
-    const shades = [0x24282d, 0x171a1e, 0x30353b, 0x1c2025];
-    for (let f = 0; f < 4; f++) {
-      const a = corners[f], b = corners[(f + 1) % 4];
-      const tri = [[0, a[0], a[1]], [0, b[0], b[1]], [0.022, 0, 0]];
-      const col = new THREE.Color(shades[f]);
-      for (const v of tri) {
-        positions.push(v[0], v[1], v[2]);
-        colors.push(col.r, col.g, col.b);
-      }
-    }
-    const scaleGeo = new THREE.BufferGeometry();
-    scaleGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    scaleGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    scaleGeo.computeVertexNormals();
-    scaleGeo.computeBoundingSphere();
-    const scaleMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, vertexColors: true, roughness: 0.43, metalness: 0.28,
-      clearcoat: 0.42, clearcoatRoughness: 0.32, side: THREE.DoubleSide
-    });
-    const cols = 6, rows = 13, marginZ = 0.022, marginY = 0.028;
-    const pitchZ = (W - marginZ * 2) / cols, pitchY = (H - marginY * 2) / rows;
-    const tileW = pitchZ * 0.92, tileH = pitchY * 0.91;
-    const scales = new THREE.InstancedMesh(scaleGeo, scaleMat, cols * rows);
+    // Darkflash "dragon scale": each diamond is a closed four-sided 3D pyramid, about 7 mm deep.
+    const scaleMaterials = [
+      new THREE.MeshStandardMaterial({ color: 0x242a31, metalness: 0.42, roughness: 0.48, envMapIntensity: 1.0 }),
+      new THREE.MeshStandardMaterial({ color: 0x343b44, metalness: 0.46, roughness: 0.44, envMapIntensity: 1.0 }),
+      new THREE.MeshStandardMaterial({ color: 0x171c22, metalness: 0.34, roughness: 0.52, envMapIntensity: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: 0x2a3038, metalness: 0.42, roughness: 0.47, envMapIntensity: 1.0 }),
+      new THREE.MeshStandardMaterial({ color: 0x0b0e12, metalness: 0.12, roughness: 0.82 })
+    ];
+    const scaleGeo = makeDK351ScaleGeometry();
+    const cols = 7, rows = 18, marginZ = 0.075, marginY = 0.10;
+    const pitchZ = (W - marginZ * 2) / cols;
+    const pitchY = (H - marginY * 2) / rows;
+    const tile = Math.min(pitchZ, pitchY) * 0.70;
+    const scaleDepth = 0.075;
+    const scales = new THREE.InstancedMesh(scaleGeo, scaleMaterials, cols * rows);
     const dummy = new THREE.Object3D();
     let index = 0;
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
+        const stagger = row % 2 ? pitchZ * 0.5 : 0;
         dummy.position.set(
-          fx + 0.018,
+          fx + 0.006,
           -H / 2 + marginY + (row + 0.5) * pitchY,
-          -W / 2 + marginZ + (col + 0.5) * pitchZ
+          -W / 2 + marginZ + (col + 0.5) * pitchZ + stagger
         );
-        dummy.scale.set(1, tileH, tileW);
-        dummy.rotation.set(0, 0, 0);
+        // Local Y/Z plane rotated 45° about X: diamond facets like the real DK351 front.
+        dummy.rotation.set(Math.PI / 4, 0, 0);
+        dummy.scale.set(scaleDepth, tile, tile);
         dummy.updateMatrix();
-        scales.setMatrixAt(index++, dummy.matrix);
+        scales.setMatrixAt(index, dummy.matrix);
+        const shade = 0.94 + ((row * 7 + col * 3) % 5) * 0.018;
+        scales.setColorAt(index, new THREE.Color(shade, shade, shade));
+        index++;
       }
     }
     scales.instanceMatrix.needsUpdate = true;
+    if (scales.instanceColor) scales.instanceColor.needsUpdate = true;
     scales.castShadow = true;
     scales.receiveShadow = true;
     scales.frustumCulled = false;
     g.add(scales);
 
-    // Cadre métallique périphérique : quatre profils séparés, légèrement arrondis.
-    const frameMat = k.painted(0x111417, 0.52, { metalness: 0.42 });
-    g.add(k.rbox(0.045, H, 0.026, 0.006, frameMat, fx + 0.006, 0, -W / 2 + 0.013));
-    g.add(k.rbox(0.045, H, 0.026, 0.006, frameMat, fx + 0.006, 0, W / 2 - 0.013));
-    g.add(k.rbox(0.045, 0.026, W - 0.025, 0.006, frameMat, fx + 0.006, H / 2 - 0.013, 0));
-    g.add(k.rbox(0.045, 0.026, W - 0.025, 0.006, frameMat, fx + 0.006, -H / 2 + 0.013, 0));
+    // Cadre moulé en relief, avec deux joues latérales plus épaisses que le motif.
+    const frontFrame = k.painted(0x15191e, 0.42, { metalness: 0.44 });
+    g.add(k.rbox(0.105, H, 0.042, 0.012, frontFrame, fx + 0.012, 0, -W / 2 + 0.018));
+    g.add(k.rbox(0.105, H, 0.042, 0.012, frontFrame, fx + 0.012, 0, W / 2 - 0.018));
+    g.add(k.rbox(0.10, 0.042, W - 0.04, 0.012, frontFrame, fx + 0.012, H / 2 - 0.018, 0));
+    g.add(k.rbox(0.10, 0.042, W - 0.04, 0.012, frontFrame, fx + 0.012, -H / 2 + 0.018, 0));
 
-    // Petit emblème discret en partie haute, plutôt qu'un grand logo inventé.
-    const mark = k.label('DF', 0.075, 0.026, { fg: '#8b929a', font: '700 52px Arial' });
-    mark.rotation.y = Math.PI / 2;
-    mark.position.set(fx + 0.045, H / 2 - 0.055, 0);
-    g.add(mark);
-  } else if (phF) { // Les autres boîtiers conservent leur photo de façade lorsqu'elle existe.
+    // Logo en vrai relief (petite plaque et glyphes en volume, sans texture plate).
+    const logoPlate = k.rbox(0.008, 0.10, 0.15, 0.012, k.metal(0x272e36, 0.36), fx + 0.042, H / 2 - 0.24, 0);
+    g.add(logoPlate);
+    const logo = k.label('darkFlash', 0.12, 0.028, { fg: '#9da7b2', font: '700 38px Arial' });
+    logo.rotation.y = Math.PI / 2;
+    logo.position.set(fx + 0.048, H / 2 - 0.24, 0);
+    g.add(logo);
+  }  } else if (phF) { // Les autres boîtiers conservent leur photo de façade lorsqu'elle existe.
     const fh = W / phF.aspect, fy = H / 2 - fh / 2;
     const fp = PH.quad(phF, W, fh, { alpha: true, bump: 0.8, glow: white ? 0.05 : 0.1, metal: 0.2, env: 0.5 }); fp.rotation.y = Math.PI / 2;
     fp.position.set(fx + 0.032, fy, 0); fp.userData.keep = true; g.add(fp);
