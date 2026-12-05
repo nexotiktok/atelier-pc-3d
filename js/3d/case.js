@@ -104,7 +104,7 @@ export function buildCase(k, item, L0, opts = {}) {
   const inner = k.painted(white ? 0xd2d5d8 : 0x16171a, 0.82, { metalness: 0.2, roughnessMap: T.brushed('#ffffff', [6, 6]) });
   const t = 0.025;
   const feetH = lk.kind === 'a3' ? 0.13 : 0, bY = -H / 2 + feetH, bH = H - feetH, cY = feetH / 2; // A3 : coque posée sur deux rails
-  const phTop = PH.photo(item.id, 'top'), phRear = PH.photo(item.id, 'rear'), phTray = PH.photo(item.id, 'tray');
+  const phTop = lk.kind === 'dk351' ? null : PH.photo(item.id, 'top'), phRear = lk.kind === 'dk351' ? null : PH.photo(item.id, 'rear'), phTray = lk.kind === 'dk351' ? null : PH.photo(item.id, 'tray');
   // ---- coque ----
   // dessus : mesh perforé fin + cadre
   const topFrame = k.roundRect(D, W, 0.04); topFrame.holes.push(k.roundRect(D - 0.5, W - 0.35, 0.03, -0.05, 0));
@@ -113,7 +113,11 @@ export function buildCase(k, item, L0, opts = {}) {
     const filterMetal = k.metal(0x343a42, 0.48);
     addHexPanel(g, 'y', [-0.05, H / 2 - 0.012, 0], D - 0.54, W - 0.39, 0.075, 0.034, 0.004, 0.009, filterMetal);
   } else {
+    if (lk.kind === 'dk351') {
+    addHexPanel(g, 'y', [-0.05, H / 2 - 0.012, 0], D - 0.54, W - 0.39, 0.075, 0.034, 0.004, 0.009, k.metal(0x343a42, 0.48));
+  } else {
     const tm = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.5, W - 0.35), white ? new THREE.MeshStandardMaterial({ map: T.microMesh('#e6e8ea', '#8d9196', [(D - 0.5) * 12, (W - 0.35) * 12]), roughness: 0.6, metalness: 0.1 }) : perfMat('fine', (D - 0.5) * 3, (W - 0.35) * 3, 0x0e0f11)); tm.rotation.x = -Math.PI / 2; tm.position.set(-0.05, H / 2 - 0.012, 0); g.add(tm);
+  }
   }
   // fond
   g.add(k.box(D, t, W, body, 0, bY + t / 2, 0));
@@ -121,16 +125,37 @@ export function buildCase(k, item, L0, opts = {}) {
   const trayZ = lk.kind === 'o11xl' ? -W / 2 + 0.95 : -W / 2 + 0.02;
   const ox = -D / 2 + 0.05; // bord arrière de la carte mère (repère GPU/carte mère)
   const oy = H / 2 - (lk.kind === 'a3' ? 0.22 : lk.kind === 'o11xl' ? 0.55 : 0.28);
+  const rearFanY = oy - 0.7; const rearZ = Math.min(trayZ + 1.22, W / 2 - 0.66); const topZ = Math.min(trayZ + 1.25, W / 2 - 0.66);
   const back = k.roundRect(H, W, 0.02);
-  back.holes.push(k.roundRect(0.46, 1.62, 0.01, H / 2 - (H / 2 - oy) - 0.86, trayZ + 0.3 + 0.0));
-  const bk = k.extrude(back, t, body, 0.004); bk.rotation.y = Math.PI / 2; bk.rotation.z = Math.PI / 2; bk.position.x = -D / 2 + t;
-  // repère simplifié : panneau arrière plein (perçages représentés par textures)
-  g.add(k.box(t, bH, W, body, -D / 2 + t / 2, cY, 0));
+  back.holes.push(k.roundRect(0.46, 1.62, 0.01, H / 2 - (H / 2 - oy) - 0.86, trayZ + 0.3));
+  if (lk.kind === 'dk351') {
+    const fanCut = new THREE.Path(); fanCut.absarc(rearFanY, rearZ, 0.61, 0, Math.PI * 2, true); back.holes.push(fanCut);
+    back.holes.push(k.roundRect(0.18, 0.12, 0.008, -H / 2 + 0.11, 0.0));
+  }
+  const bk = k.extrude(back, t, body, 0.004);
+  if (lk.kind === 'dk351') {
+    const orient = new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,1), new THREE.Vector3(1,0,0));
+    bk.geometry.applyMatrix4(orient); bk.position.set(-D / 2 + 0.012, 0, 0); bk.castShadow = true; bk.receiveShadow = true; g.add(bk);
+  } else {
+    bk.rotation.y = Math.PI / 2; bk.rotation.z = Math.PI / 2; bk.position.x = -D / 2 + t;
+    g.add(k.box(t, bH, W, body, -D / 2 + t / 2, cY, 0));
+  }
   if (phRear) { const rh = W / phRear.aspect; const rp = PH.quad(phRear, W, rh, { bump: 0.7, glow: white ? 0.05 : 0.1, metal: 0.2, env: 0.5 }); rp.rotation.y = -Math.PI / 2; rp.position.set(-D / 2 - 0.004, H / 2 - rh / 2, 0); rp.userData.keep = true; g.add(rp); }
   if (phTray) { const sp = PH.quad(phTray, D, bH, { bump: 0.15, glow: white ? 0.05 : 1.0, metal: 0.2, env: 0.55 }); sp.rotation.y = Math.PI; sp.position.set(0, cY, -W / 2 - 0.004); sp.userData.keep = true; g.add(sp); } // flanc plein côté plateau (photo 3/4 redressée)
   if (phTop) { const tp = PH.quad(phTop, D, W, { bump: 0.8, glow: white ? 0.05 : 0.1, metal: 0.15, env: 0.5 }); tp.rotation.x = -Math.PI / 2; tp.position.set(0, H / 2 + 0.003, 0); tp.userData.keep = true; g.add(tp); }
-  const rearFanY = oy - 0.7; const rearZ = Math.min(trayZ + 1.22, W / 2 - 0.66); const topZ = Math.min(trayZ + 1.25, W / 2 - 0.66);
-  const rg = new THREE.Mesh(new THREE.CircleGeometry(0.56, 48), perfMat('hex', 6, 6, 0x0b0c0d)); rg.rotation.y = -Math.PI / 2; rg.position.set(-D / 2 - 0.002, rearFanY, rearZ); if (!phRear) g.add(rg);
+  if (lk.kind === 'dk351') {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.59, 0.012, 8, 72), k.metal(0x424a53, 0.42));
+    ring.rotation.y = Math.PI / 2; ring.position.set(-D / 2 - 0.014, rearFanY, rearZ); g.add(ring);
+    for (let a = 0; a < 8; a++) {
+      const angle = a * Math.PI / 4;
+      const strut = k.box(0.012, 0.018, 0.59, k.painted(0x252b32, 0.65, { metalness: 0.35 }));
+      strut.position.set(-D / 2 - 0.012, rearFanY + Math.sin(angle) * 0.29, rearZ + Math.cos(angle) * 0.29);
+      strut.rotation.x = angle; g.add(strut);
+    }
+  } else {
+    const rg = new THREE.Mesh(new THREE.CircleGeometry(0.56, 48), perfMat('hex', 6, 6, 0x0b0c0d));
+    rg.rotation.y = -Math.PI / 2; rg.position.set(-D / 2 - 0.002, rearFanY, rearZ); if (!phRear) g.add(rg);
+  }
   // caches PCI (grilles ajourées), espacement 20,32 mm
   const slotTop = oy - (lk.kind === 'a3' ? 1.42 : 1.5) + 0.12;
   if (!phRear) for (let i = 0; i < lk.slots; i++) { const sc = k.box(0.012, 0.17, 0.2, k.painted(white ? 0xe9ebee : 0x18191b, 0.5, { metalness: 0.6 }), -D / 2 - 0.008, slotTop - i * 0.2032, trayZ + 0.32); g.add(sc); for (let j = 0; j < 3; j++) g.add(k.box(0.014, 0.03, 0.13, k.plastic(0x050506), -D / 2 - 0.012, slotTop - i * 0.2032 + 0.05 - j * 0.05, trayZ + 0.32)); }
@@ -154,7 +179,7 @@ export function buildCase(k, item, L0, opts = {}) {
   { const brass = lk.kind === 'o11xl' ? k.metal(0x1a1b1d, 0.45) : k.metal(0xb79a5c, 0.35); /* O11 : entretoises noires (photo) */ const holes = [[0.16, 0.1], [1.4, 0.1], [2.4, 0.1], [0.16, 1.55], [1.4, 1.55], [2.4, 1.55], [0.16, 2.3], [2.4, 2.3], [1.4, 2.95], [0.16, 2.95], [2.4, 2.95]];
     for (const [u, v] of holes) { if (oy - v < -H / 2 + 0.5) continue; const st = k.cyl(0.03, 0.06, brass, 6); st.rotation.x = Math.PI / 2; st.position.set(ox + u, oy - v, trayZ + 0.03); g.add(st); }
     const rgi = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), perfMat('hex', 7, 7, white ? 0xcfd2d6 : 0x1b1c1f, { side: THREE.FrontSide })); rgi.rotation.y = Math.PI / 2; rgi.position.set(-D / 2 + t + 0.003, rearFanY, rearZ);
-    const phIn = PH.photo(item.id, 'inner');
+    const phIn = lk.kind === 'dk351' ? null : PH.photo(item.id, 'inner');
     if (phIn) { // O11 : paroi arrière vue de l'intérieur (photo LDLC de face à travers la vitre : grilles hex, caches PCI, découpe E/S)
       const z0 = -W / 2 + 0.7, iw = W / 2 - 0.03 - z0, ih = iw / phIn.aspect; const ip = PH.quad(phIn, iw, Math.min(ih, H - 0.2), { bump: 0.5, glow: 0.45, metal: 0.2, env: 0.5 }); ip.rotation.y = Math.PI / 2; ip.position.set(-D / 2 + t + 0.004, 0.05, (z0 + W / 2 - 0.03) / 2); ip.userData.keep = true; g.add(ip);
     } else g.add(rgi);
@@ -253,11 +278,13 @@ export function buildCase(k, item, L0, opts = {}) {
     // Logo en vrai relief (petite plaque et glyphes en volume, sans texture plate).
     const logoPlate = k.rbox(0.008, 0.10, 0.15, 0.012, k.metal(0x272e36, 0.36), fx + 0.042, H / 2 - 0.24, 0);
     g.add(logoPlate);
-    const logo = k.label('darkFlash', 0.12, 0.028, { fg: '#9da7b2', font: '700 38px Arial' });
-    logo.rotation.y = Math.PI / 2;
-    logo.position.set(fx + 0.048, H / 2 - 0.24, 0);
-    g.add(logo);
-  }  } else if (phF) { // Les autres boîtiers conservent leur photo de façade lorsqu'elle existe.
+    const emblem = k.metal(0x69737e, 0.32);
+    for (const side of [-1, 1]) {
+      const wing = k.rbox(0.008, 0.012, 0.052, 0.004, emblem, fx + 0.048, H / 2 - 0.24, side * 0.022);
+      wing.rotation.y = side * 0.28; g.add(wing);
+    }
+    g.add(k.rbox(0.01, 0.025, 0.018, 0.004, emblem, fx + 0.049, H / 2 - 0.245, 0));
+  } else if (phF) { // Les autres boîtiers conservent leur photo de façade lorsqu'elle existe.
     const fh = W / phF.aspect, fy = H / 2 - fh / 2;
     const fp = PH.quad(phF, W, fh, { alpha: true, bump: 0.8, glow: white ? 0.05 : 0.1, metal: 0.2, env: 0.5 }); fp.rotation.y = Math.PI / 2;
     fp.position.set(fx + 0.032, fy, 0); fp.userData.keep = true; g.add(fp);
@@ -310,8 +337,19 @@ export function buildCase(k, item, L0, opts = {}) {
     const gm = glassMat(lk.glassTint);
     const gl = k.box(D - (lk.kind === 'o11xl' ? 0.02 : 0.06), H - 0.06, 0.04, gm, lk.kind === 'o11xl' ? -0.01 : 0, 0, W / 2 - 0.02); gl.castShadow = false; gl.userData.glass = true; g.add(gl); glass.push(gl);
     // bord sérigraphié noir
-    const fr = k.roundRect(D - 0.06, H - 0.06, 0.03); fr.holes.push(k.roundRect(D - 0.06 - 0.16, H - 0.06 - 0.16, 0.02));
-    const frit = new THREE.Mesh(new THREE.ShapeGeometry(fr), k.plastic(0x050506, 0.3)); frit.position.z = W / 2 - 0.045; frit.userData.glass = true; g.add(frit); glass.push(frit);
+    if (lk.kind === 'dk351') {
+      const seal = k.painted(0x080a0d, 0.8, { metalness: 0.12 });
+      const rails = [
+        k.box(D - 0.05, 0.014, 0.006, seal, 0, H / 2 - 0.025, W / 2 + 0.004),
+        k.box(D - 0.05, 0.014, 0.006, seal, 0, -H / 2 + 0.025, W / 2 + 0.004),
+        k.box(0.014, H - 0.05, 0.006, seal, -D / 2 + 0.025, 0, W / 2 + 0.004),
+        k.box(0.014, H - 0.05, 0.006, seal, D / 2 - 0.025, 0, W / 2 + 0.004)
+      ];
+      for (const rail of rails) { rail.userData.glass = true; g.add(rail); glass.push(rail); }
+    } else {
+      const fr = k.roundRect(D - 0.06, H - 0.06, 0.03); fr.holes.push(k.roundRect(D - 0.06 - 0.16, H - 0.06 - 0.16, 0.02));
+      const frit = new THREE.Mesh(new THREE.ShapeGeometry(fr), k.plastic(0x050506, 0.3)); frit.position.z = W / 2 - 0.045; frit.userData.glass = true; g.add(frit); glass.push(frit);
+    }
     // vis à tête moletée / clips
     if (lk.kind === 'north' || lk.kind === 'h5flow') for (const sy of [-1, 1]) { const sc = k.cyl(0.04, 0.03, k.metal(0x2a2b2e, 0.3), 16); sc.rotation.x = Math.PI / 2; sc.position.set(-D / 2 + 0.08, sy * (H / 2 - 0.12), W / 2 + 0.01); sc.userData.glass = true; g.add(sc); glass.push(sc); }
   } else { // A3 : panneau maille blanc perforé
@@ -376,7 +414,7 @@ export function buildCase(k, item, L0, opts = {}) {
   const ioY = lk.kind === 'a3' ? -H / 2 + 0.02 : H / 2 + 0.001;
   const ioX = D / 2 - 0.3;
   const iom = k.plastic(0x08090a, 0.5);
-  if (phTop || lk.ioFront) { /* E/S déjà présentes sur la photo (dessus ou façade) */ }
+  if (phTop || lk.ioFront || lk.kind === 'dk351') { /* E/S dédiées au modèle déjà construites en volume */ }
   else if (lk.kind === 'a3' && !phF) { [[-0.5, 0.1], [-0.25, 0.08], [0, 0.08], [0.2, 0.06]].forEach(([dz, w]) => g.add(k.box(0.03, 0.06, w, iom, D / 2 + 0.005, -H / 2 + 0.25, dz))); }
   else {
     const pb = k.cyl(0.06, 0.02, k.metal(0x2a2c30, 0.3), 24); pb.position.set(ioX, ioY + 0.01, W / 2 - 0.35); g.add(pb);
