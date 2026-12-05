@@ -242,7 +242,8 @@ export function buildM2(k, item, L0) {
   // Mounting notch and ring at the far end.
   const screwRing = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0035, 6, 28), silver);
   screwRing.position.set(-0.365, 0, 0.014); g.add(screwRing);
-  g.add(k.cyl(0.018, 0.003, darkenMaterial(k, 0x101316), 24));
+  const screwHole = k.cyl(0.018, 0.003, darkenMaterial(k, 0x101316), 24);
+  screwHole.rotation.x = Math.PI / 2; screwHole.position.set(-0.365, 0, 0.015); g.add(screwHole);
   // Controller and NAND flash packages on the component side.
   const chipPositions = [-0.22, -0.075, 0.07, 0.205];
   chipPositions.forEach((x, i) => {
