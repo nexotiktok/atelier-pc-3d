@@ -99,6 +99,7 @@ export class PCScene {
     this.rgb = { color: '#00e0ff', mode: 'arc-en-ciel', brightness: 1, speed: 1, on: true };
     this.kit = new Kit(this.rgb);
     this.glassVisible = true; this.autoRotate = false; this.glassMeshes = [];
+    this.airflowEnabled = false; this.airflowGroup = null; this.airflowData = null;
     this.noAdapt = /[?&]hq\b/.test(location.search); // ?hq : qualité maximale forcée (captures)
     this.clock = new THREE.Clock(); this._fps = { n: 0, t: 0, checked: false };
     this.raycaster = new THREE.Raycaster(); this.pointer = new THREE.Vector2(); this.onPick = null;
@@ -148,7 +149,7 @@ export class PCScene {
   _flushMats() { if (!this._oldMats || !this._oldMats.size) return; const m = this._oldMats; this._oldMats = null; for (const x of m) x.dispose(); }
   _usedTextures() { const u = new Set(); this.root.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture) u.add(v); } }); return u; }
   setBuild(b) {
-    this._dispose();
+    this._dispose(); this.airflowGroup = null; this.airflowData = null;
     const k = this.kit = new Kit(this.rgb); k.refresh = () => { if (this._paused) this.renderOnce(); }; // modèles glTF chargés en différé
     this.glassMeshes = []; this.over = [];
     if (!b.case) { this.dims = null; this.interior.intensity = 0; this._flushMats(); PH.retainOnly(new Set()); T.retainOnly(new Set()); return; }
@@ -270,9 +271,83 @@ export class PCScene {
     for (const g of this.root.children) this._merge(g);
     this.spinners = k.spinners; this.rgbMats = k.rgbMats; this._glowSet = new Set(k.rgbMats); this.root.traverse(o => { if (o.material && o.material.userData && o.material.userData.glow) this._glowSet.add(o.material); });
     this.root.updateMatrixWorld(true);
+    if (this.airflowEnabled) this.createAirflow();
     { const u = this._usedTextures(); PH.retainOnly(u); T.retainOnly(u); } // textures des pièces retirées : libérées (on garde la config précédente pour les allers-retours)
     this.applyRGB(this.clock.elapsedTime);
     if (this._paused) this.renderOnce();
+  }
+  setAirflow(v) {
+    this.airflowEnabled = !!v;
+    if (this.airflowEnabled && this.dims && !this.airflowGroup) this.createAirflow();
+    if (this.airflowGroup) this.airflowGroup.visible = this.airflowEnabled;
+    if (this._paused) this.renderOnce();
+  }
+  createAirflow() {
+    if (!this.dims || this.airflowGroup) return;
+    const { W, H, D } = this.dims;
+    const group = new THREE.Group();
+    group.name = 'airflow-visualization';
+    const count = 220, intakeCount = 150;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const phases = new Float32Array(count);
+    const seedsY = new Float32Array(count);
+    const seedsZ = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      phases[i] = ((i * 73) % count) / count;
+      seedsY[i] = ((i * 37) % count) / count;
+      seedsZ[i] = ((i * 97) % count) / count;
+      const blue = i < intakeCount;
+      const col = new THREE.Color(blue ? 0x42bdf5 : 0xff8a45);
+      colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const mat = new THREE.PointsMaterial({
+      size: 0.048, vertexColors: true, transparent: true, opacity: 0.88,
+      depthWrite: false, sizeAttenuation: true, blending: THREE.AdditiveBlending
+    });
+    const particles = new THREE.Points(geo, mat);
+    particles.frustumCulled = false;
+    group.add(particles);
+
+    // Air entering through the front, then leaving through the upper exhaust.
+    group.add(new THREE.ArrowHelper(
+      new THREE.Vector3(-1, 0, 0), new THREE.Vector3(D / 2 - 0.22, 0.5, 0),
+      Math.max(0.55, D * 0.42), 0x42bdf5, 0.22, 0.11
+    ));
+    group.add(new THREE.ArrowHelper(
+      new THREE.Vector3(0, 1, 0), new THREE.Vector3(-D * 0.18, H * 0.18, 0),
+      Math.max(0.42, H * 0.18), 0xff8a45, 0.20, 0.10
+    ));
+    group.visible = this.airflowEnabled;
+    this.root.add(group);
+    this.airflowGroup = group;
+    this.airflowData = { particles, positions, phases, seedsY, seedsZ, count, intakeCount, time: 0, W, H, D };
+    this.updateAirflow(0);
+  }
+  updateAirflow(dt) {
+    const d = this.airflowData;
+    if (!this.airflowEnabled || !d) return;
+    d.time += dt;
+    for (let i = 0; i < d.count; i++) {
+      const phase = (d.phases[i] + d.time * 0.38) % 1;
+      const ySeed = d.seedsY[i], zSeed = d.seedsZ[i];
+      let x, y, z;
+      if (i < d.intakeCount) {
+        x = d.D / 2 - 0.18 - phase * (d.D - 0.36);
+        y = -d.H * 0.18 + ySeed * d.H * 0.62 + Math.sin(d.time * 3 + i) * 0.025;
+        z = (zSeed - 0.5) * (d.W - 0.18);
+      } else {
+        x = -d.D * 0.18 + (ySeed - 0.5) * d.D * 0.34;
+        y = -d.H * 0.12 + phase * (d.H * 0.78);
+        z = (zSeed - 0.5) * (d.W - 0.18);
+      }
+      const n = i * 3;
+      d.positions[n] = x; d.positions[n + 1] = y; d.positions[n + 2] = z;
+    }
+    d.particles.geometry.attributes.position.needsUpdate = true;
   }
   renderOnce() { this.controls.update(); this.renderer.info.reset(); this._renderBloom(); this.composer.render(); this._flushMats(); }
   frameView() {
@@ -328,6 +403,7 @@ export class PCScene {
     const dt = Math.min(0.1, this.clock.getDelta()), t = this.clock.elapsedTime;
     for (const s of this.spinners || []) s.rotation.z += dt * 9;
     this.applyRGB(t);
+    this.updateAirflow(dt);
     for (const o of this.over || []) o.material.opacity = 0.35 + 0.25 * Math.sin(t * 5);
     this.controls.autoRotate = this.autoRotate; this.controls.autoRotateSpeed = 1.2;
     this.controls.update();
