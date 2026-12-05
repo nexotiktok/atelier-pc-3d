@@ -9,7 +9,8 @@ MM = 0.001
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 col = bpy.context.scene.collection
 COL = {'frame': ((0.016, 0.016, 0.017), 0.0, 0.62), 'blade': ((0.012, 0.012, 0.013), 0.0, 0.5), 'rib': ((0.05, 0.05, 0.052), 0.0, 0.55), 'duct': ((0.012, 0.012, 0.013), 0.0, 0.85),
-       'sticker': ((0.01, 0.01, 0.01), 0.0, 0.4), 'sticker_white': ((0.85, 0.85, 0.85), 0.0, 0.45)}
+       'sticker': ((0.01, 0.01, 0.01), 0.0, 0.4), 'sticker_white': ((0.85, 0.85, 0.85), 0.0, 0.45),
+       'wire': ((0.009, 0.010, 0.012), 0.0, 0.82), 'plug': ((0.045, 0.048, 0.052), 0.0, 0.62), 'pin': ((0.62, 0.64, 0.67), 0.72, 0.28)}
 M = {}
 for n, (c, me, ro) in COL.items():
     m = bpy.data.materials.new('p12_' + n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
@@ -121,6 +122,40 @@ vi = [bm.verts.new((12.2 * math.cos(2 * math.pi * i / n) * MM, 12.2 * math.sin(2
 for i in range(n): j = (i + 1) % n; bm.faces.new((vi[i], vo[i], vo[j], vi[j]))   # normale +Z
 sw = new('rotor_ring', 'sticker_white', bm); sw.parent = rot
 rot.location = (0, 0, 1.0 * MM)
+
+# ---- câble PWM quatre conducteurs et connecteur 4 broches (géométrie réelle, non texturée)
+def cable_curve(name, points, radius):
+    data = bpy.data.curves.new(name, 'CURVE')
+    data.dimensions = '3D'
+    data.resolution_u = 18
+    data.bevel_depth = radius * MM
+    data.bevel_resolution = 5
+    spline = data.splines.new('BEZIER')
+    spline.bezier_points.add(len(points) - 1)
+    for bp, point in zip(spline.bezier_points, points):
+        bp.co = Vector(point) * MM
+        bp.handle_left_type = 'AUTO'
+        bp.handle_right_type = 'AUTO'
+    obj = bpy.data.objects.new(name, data)
+    col.objects.link(obj)
+    data.materials.append(M['wire'])
+    return obj
+
+cable_curve('pwm_cable_outer_sleeve',
+    [(53,-39,-12.5),(57,-48,-14),(58,-61,-19),(56,-72,-23),(54,-78,-23)], 2.15)
+# quatre fils colorés apparaissent uniquement au niveau du connecteur, sous la gaine.
+for i, mat_name in enumerate(('wire','pin','wire','pin')):
+    x = 50.5 + i * 2.3
+    cable_curve('pwm_conductor_%d' % i,
+        [(x,-76,-23),(x,-80,-23),(x,-83,-23)], 0.48)
+cube('pwm_connector_shell','plug',48.5,59.5,-89,-80,-27,-18)
+cube('pwm_connector_latch','frame',51,57,-82,-79,-19.2,-17.8)
+for i in range(4):
+    x = 50.1 + i * 2.55
+    cylo('pwm_contact_%d' % i,'pin',0.62,-27.1,-26.4,x,-84.4,16)
+# reliefs de verrouillage et détrompeur sur le corps du connecteur.
+cube('pwm_latch_left','plug',48.2,50.2,-84,-81,-20,-18)
+cube('pwm_latch_right','plug',57.8,59.8,-84,-81,-20,-18)
 
 # ---- appliquer, lisser, exporter (Z = axe, +Z = face avant/aspiration, centré)
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
