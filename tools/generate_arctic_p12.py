@@ -49,8 +49,8 @@ def blade_mesh(angle0):
     for i in range(ns + 1):
         s = i / ns
         r = 15.5 + (57.2 - 15.5) * s
-        chord = math.radians(38 + 22*s)
-        sweep = math.radians(72) * s**1.2
+        chord = math.radians(26 + 12*s)
+        sweep = math.radians(62) * s**1.2
         for j in range(nt + 1):
             t = j / nt
             a = angle0 + sweep + chord * (t - .5)
@@ -115,19 +115,17 @@ def add_tube(name, control, radius, material, steps=48, sides=10):
     mesh.fix_normals()
     return add_mesh(name,mesh,material)
 
-# 120 x 120 x 25 mm square frame: separate front/rear rails and four corner pillars.
-for z in (-11.0, 11.0):
-    box('frame_side_left', [3,120,3], [-58.5,0,z], 'frame')
-    box('frame_side_right', [3,120,3], [58.5,0,z], 'frame')
-    box('frame_top', [114,3,3], [0,58.5,z], 'frame')
-    box('frame_bottom', [114,3,3], [0,-58.5,z], 'frame')
+# 120 x 120 x 25 mm moulded square housing: four full-depth rails, not a wire cage.
+box('frame_side_left', [3.6,120,25], [-58.2,0,0], 'frame')
+box('frame_side_right', [3.6,120,25], [58.2,0,0], 'frame')
+box('frame_top', [114,3.6,25], [0,58.2,0], 'frame')
+box('frame_bottom', [114,3.6,25], [0,-58.2,0], 'frame')
 for x in (-57.0,57.0):
     for y in (-57.0,57.0):
         box('corner_pillar', [6,6,19], [x,y,0], 'frame')
         cyl('rubber_mount_grommet', 3.0, 2.2, [x,y,12.4], 'duct', 24)
         cyl('rubber_mount_grommet_rear', 3.0, 2.2, [x,y,-12.4], 'duct', 24)
-torus('inner_sleeve_front', 57.4, .75, [0,0,10.9], 'duct')
-torus('inner_sleeve_rear', 57.4, .75, [0,0,-10.9], 'duct')
+torus('inner_sleeve_mid', 57.0, 1.05, [0,0,0], 'duct')
 for ang in (45,135,225,315):
     a=math.radians(ang)
     box('corner_diagonal_rib', [18,2.0,1.4], [math.cos(a)*50, math.sin(a)*50, 11.7], 'rib', rot_z=a)
