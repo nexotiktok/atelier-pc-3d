@@ -157,6 +157,14 @@ for i in range(4):
 cube('pwm_latch_left','plug',48.2,50.2,-84,-81,-20,-18)
 cube('pwm_latch_right','plug',57.8,59.8,-84,-81,-20,-18)
 
+# ---- convertir le câble Bezier en maillage avant les opérations mesh et l'export glTF
+for obj in list(bpy.data.objects):
+    if obj.type == 'CURVE':
+        bpy.ops.object.select_all(action='DESELECT')
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.convert(target='MESH')
+
 # ---- appliquer, lisser, exporter (Z = axe, +Z = face avant/aspiration, centré)
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
 for o in list(bpy.data.objects):
@@ -164,8 +172,9 @@ for o in list(bpy.data.objects):
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
         for md in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
 for o in bpy.data.objects:
+    if o.type != 'MESH': continue
     me = o.data; me.shade_flat()
-    if o.name.startswith(('rotor', 'frame')):
+    if o.name.startswith(('rotor', 'frame', 'pwm_cable', 'pwm_conductor')):
         me.shade_smooth(); bm = bmesh.new(); bm.from_mesh(me)
         for e in bm.edges:
             if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(35): e.smooth = False
