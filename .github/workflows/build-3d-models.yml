@@ -31,7 +31,7 @@ jobs:
       - name: Install model tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           python -m pip install --upgrade pip
           python -m pip install numpy trimesh
       - name: Build Samsung 990 PRO
@@ -40,7 +40,7 @@ jobs:
           python tools/generate_samsung_990pro.py assets/models/samsung-990pro.glb
       - name: Build Arctic P12 with Blender
         run: |
-          blender -b --python tools/blender/arctic_p12.py -- assets/models/arctic-p12-improved.glb
+          PYTHONPATH=/usr/lib/python3/dist-packages blender -b --python tools/blender/arctic_p12.py -- assets/models/arctic-p12-improved.glb
           gzip -n -9 -f assets/models/arctic-p12-improved.glb
           rm -f assets/models/samsung-990pro.glb
       - name: Commit generated GLB assets
