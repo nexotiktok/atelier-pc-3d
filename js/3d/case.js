@@ -179,6 +179,47 @@ export function buildCase(k, item, L0, opts = {}) {
     if (!(lk.solidSide && !phS)) { const fr = k.roundRect(D, bH, 0.08); fr.holes.push(k.roundRect(D - 0.3, bH - 0.3, 0.03));
     const sf = k.extrude(fr, 0.02, body, 0.008); sf.position.set(0, cY, W / 2 - 0.03); sf.userData.glass = true; sf.userData.opaque = true; g.add(sf); glass.push(sf); }
   }
+  // Détails propres au darkFlash DK351 : vis moletées du verre trempé et connectique supérieure.
+  if (item.id === 'PB00691107') {
+    const steel = k.metal(0x858b92, 0.28);
+    const darkSteel = k.metal(0x25292e, 0.34);
+    // Quatre fixations traversantes du panneau en verre 4 mm.
+    for (const x of [-D / 2 + 0.11, D / 2 - 0.11]) for (const y of [-H / 2 + 0.13, H / 2 - 0.13]) {
+      const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.012, 32), darkSteel);
+      washer.rotation.x = Math.PI / 2; washer.position.set(x, y, W / 2 + 0.026); washer.userData.glass = true; g.add(washer);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.026, 24), steel);
+      head.rotation.x = Math.PI / 2; head.position.set(x, y, W / 2 + 0.044); head.userData.glass = true; g.add(head);
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.004, 0.004), darkSteel);
+      slot.position.set(x, y, W / 2 + 0.059); slot.userData.glass = true; g.add(slot);
+      // Reliefs radiaux simulant le moletage de la tête.
+      for (let a = 0; a < 12; a++) {
+        const angle = a * Math.PI / 6;
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.012, 0.008), steel);
+        tooth.position.set(x + Math.cos(angle) * 0.032, y + Math.sin(angle) * 0.032, W / 2 + 0.045);
+        tooth.rotation.z = angle; tooth.userData.glass = true; g.add(tooth);
+      }
+    }
+    // Bandeau E/S supérieur encastré : deux USB-A, audio, reset et bouton power.
+    const ioPlate = k.rbox(0.78, 0.018, 0.22, 0.012, darkSteel, ioX - 0.12, H / 2 + 0.012, W / 2 - 0.17);
+    g.add(ioPlate);
+    for (let i = 0; i < 2; i++) {
+      const port = k.rbox(0.105, 0.012, 0.064, 0.008, k.plastic(0x050607, 0.75), ioX - 0.34 + i * 0.14, H / 2 + 0.023, W / 2 - 0.17);
+      g.add(port);
+      g.add(k.box(0.074, 0.002, 0.004, k.metal(0x343a42, 0.35), ioX - 0.34 + i * 0.14, H / 2 + 0.03, W / 2 - 0.17));
+    }
+    for (let i = 0; i < 2; i++) {
+      const jack = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.012, 24), k.metal(0x111315, 0.4));
+      jack.rotation.x = Math.PI / 2; jack.position.set(ioX - 0.02 + i * 0.075, H / 2 + 0.024, W / 2 - 0.17); g.add(jack);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.014, 20), k.plastic(0x030405, 0.8));
+      hole.position.set(ioX - 0.02 + i * 0.075, H / 2 + 0.031, W / 2 - 0.17); hole.rotation.x = -Math.PI / 2; g.add(hole);
+    }
+    const power = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.014, 32), steel);
+    power.position.set(ioX + 0.19, H / 2 + 0.024, W / 2 - 0.17); power.rotation.x = Math.PI / 2; g.add(power);
+    const powerInset = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.004, 32), k.plastic(0x111315, 0.5));
+    powerInset.position.set(ioX + 0.19, H / 2 + 0.034, W / 2 - 0.17); powerInset.rotation.x = Math.PI / 2; g.add(powerInset);
+    const reset = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 20), darkSteel);
+    reset.position.set(ioX + 0.29, H / 2 + 0.023, W / 2 - 0.17); reset.rotation.x = Math.PI / 2; g.add(reset);
+  }
   // ---- façade E/S (haut-avant, ou bas-avant pour l'A3) ----
   const ioY = lk.kind === 'a3' ? -H / 2 + 0.02 : H / 2 + 0.001;
   const ioX = D / 2 - 0.3;
