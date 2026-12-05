@@ -148,15 +148,76 @@ export function buildPump(k, item, L0) {
 }
 // Radiateur : longueur selon x centrée, ventilateurs côté -y (dessous quand monté en haut), épaisseur 38 mm (LF III)
 export function buildRadiator(k, item, L0) {
-  const g = new THREE.Group(); const n = Math.round(item.radiator / 120); const coreL = n * 1.2 + 0.06, L = coreL + 0.5, th = 0.38;
-  const finM = new THREE.MeshStandardMaterial({ map: T.fins('#2b2d31', [1, 1]), metalness: 0.6, roughness: 0.5 });
-  finM.map.repeat.set(n * 6, 1);
-  g.add(k.box(coreL, th, 1.2, finM, 0, 0, 0));
-  const tankM = k.painted(0x18191c, 0.4, { metalness: 0.5 });
-  g.add(k.rbox(0.25, th + 0.02, 1.26, 0.02, tankM, -coreL / 2 - 0.125, 0, 0));
-  g.add(k.rbox(0.25, th + 0.02, 1.26, 0.02, tankM, coreL / 2 + 0.125, 0, 0));
-  g.add(k.box(coreL, th + 0.01, 0.04, k.painted(0x141517, 0.4), 0, 0, 0.62)); g.add(k.box(coreL, th + 0.01, 0.04, k.painted(0x141517, 0.4), 0, 0, -0.62));
-  for (let i = 0; i < n; i++) { const f = k.fan({ size: 1.2, thick: 0.25, style: (L0 && L0.fan) || 'black', rgb: L0 && L0.fan ? !!L0.rgb : /RGB/i.test(item.name || ''), phase: i * 0.25 }); /* photo de ventilateur uniquement pour le modèle photographié (pas de texture d'un autre produit) */ f.rotation.x = Math.PI / 2; f.position.set(-coreL / 2 + 0.63 + i * 1.2, -th / 2 - 0.13, 0); g.add(f); }
+  const g = new THREE.Group();
+  const n = Math.round(item.radiator / 120);
+  const coreL = n * 1.2 + 0.06, L = coreL + 0.5, th = 0.38;
+  // Faisceau d'ailettes aluminium : vraies plaques 3D empilées, pas une simple texture.
+  const finM = new THREE.MeshStandardMaterial({ color: 0x34383d, metalness: 0.72, roughness: 0.48 });
+  const finGeo = new THREE.BoxGeometry(coreL - 0.035, 0.006, 1.14);
+  const finCount = 44;
+  const fins = new THREE.InstancedMesh(finGeo, finM, finCount);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < finCount; i++) {
+    dummy.position.set(0, -th / 2 + 0.012 + i * ((th - 0.024) / (finCount - 1)), 0);
+    dummy.updateMatrix();
+    fins.setMatrixAt(i, dummy.matrix);
+  }
+  fins.instanceMatrix.needsUpdate = true;
+  fins.castShadow = true; fins.receiveShadow = true; g.add(fins);
+
+  // Micro-lamelles ondulées sur les bords visibles du faisceau.
+  const louverM = new THREE.MeshStandardMaterial({ color: 0x555b62, metalness: 0.78, roughness: 0.38 });
+  const louverGeo = new THREE.BoxGeometry(coreL - 0.12, 0.004, 0.012);
+  const louvers = new THREE.InstancedMesh(louverGeo, louverM, 2 * 18);
+  let li = 0;
+  for (const z of [-0.565, 0.565]) for (let j = 0; j < 18; j++) {
+    dummy.position.set(0, -0.15 + j * 0.017, z);
+    dummy.rotation.set(0, 0, (j % 2 ? 1 : -1) * 0.018);
+    dummy.updateMatrix(); louvers.setMatrixAt(li++, dummy.matrix);
+  }
+  louvers.instanceMatrix.needsUpdate = true; g.add(louvers);
+
+  // Canaux internes et collecteurs latéraux.
+  const channelM = k.metal(0x25292e, 0.3);
+  for (let j = 0; j < 8; j++) {
+    const z = -0.48 + j * (0.96 / 7);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, coreL - 0.08, 16), channelM);
+    tube.rotation.z = Math.PI / 2; tube.position.set(0, 0, z); tube.castShadow = true; g.add(tube);
+  }
+  const tankM = k.painted(0x17191c, 0.38, { metalness: 0.58 });
+  for (const side of [-1, 1]) {
+    const tank = k.rbox(0.25, th + 0.035, 1.26, 0.035, tankM, side * (coreL / 2 + 0.125), 0, 0);
+    tank.castShadow = true; g.add(tank);
+    // Soudures et embouts de collecteur.
+    for (const z of [-0.43, 0.43]) {
+      const port = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.055, 24), k.metal(0x777e85, 0.28));
+      port.rotation.z = Math.PI / 2; port.position.set(side * (coreL / 2 + 0.26), 0, z); g.add(port);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.058, 20), k.metal(0x111315, 0.3));
+      inner.rotation.z = Math.PI / 2; inner.position.copy(port.position); inner.position.x += side * 0.002; g.add(inner);
+    }
+  }
+
+  // Rails périphériques et vis de fixation visibles aux quatre coins.
+  const railM = k.painted(0x101215, 0.42, { metalness: 0.42 });
+  for (const z of [-0.625, 0.625]) {
+    g.add(k.box(coreL + 0.04, th + 0.035, 0.035, railM, 0, 0, z));
+    for (const x of [-coreL / 2 + 0.08, coreL / 2 - 0.08]) {
+      const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.018, 6), k.metal(0x9299a1, 0.25));
+      screw.rotation.x = Math.PI / 2; screw.position.set(x, -th / 2 - 0.014, z); g.add(screw);
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.004, 0.006), k.plastic(0x24272b, 0.65));
+      slot.position.set(x, -th / 2 - 0.025, z); g.add(slot);
+    }
+  }
+
+  // Ventilateurs et vis anti-vibration.
+  for (let i = 0; i < n; i++) {
+    const f = k.fan({ size: 1.2, thick: 0.25, style: (L0 && L0.fan) || 'black', rgb: L0 && L0.fan ? !!L0.rgb : /RGB/i.test(item.name || ''), phase: i * 0.25 });
+    f.rotation.x = Math.PI / 2; f.position.set(-coreL / 2 + 0.63 + i * 1.2, -th / 2 - 0.13, 0); g.add(f);
+    for (const x of [-0.51, 0.51]) for (const z of [-0.51, 0.51]) {
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.035, 16), k.plastic(0x17191c, 0.9));
+      pad.rotation.x = Math.PI / 2; pad.position.set(f.position.x + x, f.position.y - 0.145, z); g.add(pad);
+    }
+  }
   g.userData.ports = [new THREE.Vector3(-coreL / 2 - 0.12, -th / 2, 0.25), new THREE.Vector3(-coreL / 2 - 0.12, -th / 2, -0.05)];
   g.userData.L = L;
   return g;
