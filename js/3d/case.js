@@ -182,6 +182,8 @@ export function buildCase(k, item, L0, opts = {}) {
     const phIn = lk.kind === 'dk351' ? null : PH.photo(item.id, 'inner');
     if (phIn) { // O11 : paroi arrière vue de l'intérieur (photo LDLC de face à travers la vitre : grilles hex, caches PCI, découpe E/S)
       const z0 = -W / 2 + 0.7, iw = W / 2 - 0.03 - z0, ih = iw / phIn.aspect; const ip = PH.quad(phIn, iw, Math.min(ih, H - 0.2), { bump: 0.5, glow: 0.45, metal: 0.2, env: 0.5 }); ip.rotation.y = Math.PI / 2; ip.position.set(-D / 2 + t + 0.004, 0.05, (z0 + W / 2 - 0.03) / 2); ip.userData.keep = true; g.add(ip);
+    } else if (lk.kind === 'dk351') {
+      addHexPanel(g, 'x', [-D / 2 + t + 0.012, rearFanY, rearZ], 1.06, 1.06, 0.078, 0.034, 0.0045, 0.008, k.metal(0x303740, 0.46));
     } else g.add(rgi);
     const slotTopI = oy - (lk.kind === 'a3' ? 1.42 : 1.5) + 0.12;
     if (!PH.photo(item.id, 'inner')) for (let i = 0; i < lk.slots; i++) { const y = slotTopI - i * 0.2032; if (y < -H / 2 + 0.2) break; const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.15), perfMat('slot', 1, 3, white ? 0xe3e5e8 : 0x2a2c30, { side: THREE.FrontSide })); sc.rotation.y = Math.PI / 2; sc.position.set(-D / 2 + t + 0.004, y, trayZ + 0.32); g.add(sc); }
