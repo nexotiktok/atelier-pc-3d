@@ -95,7 +95,11 @@ export class Kit {
       const a0 = 0, pts = 10;
       for (let k = 0; k <= pts; k++) { const t = k / pts; const r = r0 + (r1 - r0) * t; const a = a0 + t * curl; bs.lineTo(r * Math.cos(a), r * Math.sin(a)); }
       for (let k = pts; k >= 0; k--) { const t = k / pts; const r = r0 + (r1 - r0) * t; const a = a0 + sw * (0.6 + 0.4 * t) + t * curl; bs.lineTo(r * Math.cos(a), r * Math.sin(a)); }
-      const bg = new THREE.ExtrudeGeometry(bs, { depth: 0.01, bevelEnabled: false, curveSegments: 4 });
+      // Profil d'aube arrondi : le chanfrein accroche les reflets au lieu d'une simple plaque plate.
+      const bg = new THREE.ExtrudeGeometry(bs, {
+        depth: 0.014, bevelEnabled: true, bevelThickness: 0.0035,
+        bevelSize: 0.004, bevelSegments: 2, curveSegments: 12
+      });
       // vrillage : on incline chaque pale
       const twist = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(Math.cos(sw / 2), Math.sin(sw / 2), 0).normalize(), style === 'gpu' ? -0.3 : -0.38);
       bg.applyMatrix4(twist); bg.rotateZ(i * Math.PI * 2 / nb); bladeGeos.push(bg);
