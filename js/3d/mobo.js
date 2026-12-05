@@ -176,9 +176,47 @@ function buildMoboPhoto(k, item, bw, bh) {
 }
 
 export function buildCPU(k, item) {
-  const g = new THREE.Group(); const ihs = new THREE.MeshPhysicalMaterial({ color: 0xc9ced3, metalness: 0.95, roughness: 0.22, map: T.brushed('#ffffff', [1, 1]) });
-  const s = item.socket === 'AM5' ? k.roundRect(0.4, 0.4, 0.02) : k.roundRect(0.34, 0.42, 0.02);
-  g.add(k.extrude(s, 0.02, ihs, 0.004));
-  const lb = k.label(item.socket === 'AM5' ? 'RYZEN' : 'intel', 0.24, 0.07, { fg: '#6a6f75', font: 'bold 60px Arial' }); lb.position.z = 0.03; g.add(lb);
+  const g = new THREE.Group();
+  const amd = item.socket === 'AM5' || /AMD/i.test(item.brand || '');
+  const w = amd ? 0.40 : 0.375, h = amd ? 0.40 : 0.45;
+  const substrate = k.painted(0x20262c, 0.52, { metalness: 0.16 });
+  const edge = k.metal(0x777e84, 0.4);
+  const ihs = new THREE.MeshPhysicalMaterial({
+    color: amd ? 0xc8cdd2 : 0xbfc5ca, metalness: 0.88, roughness: 0.28,
+    map: T.brushed('#ffffff', [1, 1]), clearcoat: 0.18, clearcoatRoughness: 0.42
+  });
+  // Substrate (organic package) with a fine metallic rim.
+  g.add(k.rbox(w, h, 0.026, 0.009, substrate, 0, 0, 0.013));
+  g.add(k.rbox(w * 0.965, h * 0.965, 0.003, 0.006, edge, 0, 0, 0.027));
+  // Heat spreader: nearly square on AM5, rectangular on Intel LGA packages.
+  const plateW = amd ? w * 0.88 : w * 0.86;
+  const plateH = amd ? h * 0.88 : h * 0.88;
+  const plate = k.rbox(plateW, plateH, 0.014, 0.012, ihs, 0, 0, 0.037);
+  g.add(plate);
+  // Tiny substrate components visible around the heat spreader (capacitors / SMD packages).
+  const smd = k.painted(0x101419, 0.34, { metalness: 0.2 });
+  const ceramic = k.painted(0x7b838a, 0.38, { metalness: 0.32 });
+  for (let i = 0; i < 6; i++) {
+    const x = -w * 0.39 + i * (w * 0.156);
+    for (const y of [-h * 0.435, h * 0.435]) {
+      g.add(k.rbox(0.025, 0.012, 0.008, 0.0025, smd, x, y, 0.03));
+      if (i % 2 === 0) g.add(k.box(0.008, 0.008, 0.002, ceramic, x, y, 0.035));
+    }
+  }
+  // Alignment notches and subtle etched product marking.
+  const corner = k.painted(0x343b42, 0.5, { metalness: 0.25 });
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    g.add(k.box(0.018, 0.018, 0.004, corner, sx * (w * 0.47), sy * (h * 0.47), 0.031));
+  }
+  const maker = amd ? 'AMD RYZEN' : 'INTEL CORE';
+  const model = String(item.model || item.name || '').replace(/(AMD|Intel)/ig, '').trim().slice(0, 22);
+  const lb = k.label(maker, plateW * 0.72, 0.055, {
+    fg: '#59636b', font: 'bold 38px Arial, sans-serif', w: 768, h: 150,
+    sub: model || (amd ? 'SOCKET AM5' : 'LGA PROCESSOR'), subFg: '#747e86'
+  });
+  lb.position.z = 0.045; g.add(lb);
+  // Small alignment triangle used to orient the package in the socket.
+  const mark = k.box(0.035, 0.006, 0.002, edge, -w * 0.43, -h * 0.43, 0.031);
+  mark.rotation.z = -Math.PI / 4; g.add(mark);
   return g;
 }
