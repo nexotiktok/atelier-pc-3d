@@ -175,7 +175,7 @@ export function buildCase(k, item, L0, opts = {}) {
     fp.position.set(fx + 0.032, fy, 0); fp.userData.keep = true; g.add(fp);
     if (phF.ribs) { fp.geometry = ribbed(W, fh, phF.ribs, 0.075); fp.frustumCulled = false; }
     g.add(k.box(0.05, bH - 0.04, W - 0.04, k.painted(new THREE.Color(phF.edge).getHex(), 0.55, { metalness: 0.25 }), fx + 0.005, cY, 0));
-  }  } else if (lk.kind === 'a3') { // façade A3 : nervures verticales arrondies (aluminium laqué blanc) + bandeau E/S en bas
+  } else if (lk.kind === 'a3') { // façade A3 : nervures verticales arrondies (aluminium laqué blanc) + bandeau E/S en bas
     const rib = k.painted(0xeceef0, 0.38, { metalness: 0.25 }); const n = Math.round((W - 0.1) / 0.115), pitch = (W - 0.1) / n;
     const ribH = H - 0.42; const geo = new THREE.CylinderGeometry(pitch * 0.47, pitch * 0.47, ribH, 16, 1, false, 0, Math.PI);
     const mats = []; for (let i = 0; i < n; i++) mats.push(new THREE.Matrix4().makeTranslation(fx - 0.035, -H / 2 + 0.4 + ribH / 2, -W / 2 + 0.05 + pitch * (i + 0.5)));
