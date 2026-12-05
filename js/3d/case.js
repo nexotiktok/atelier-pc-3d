@@ -96,23 +96,86 @@ export function buildCase(k, item, L0, opts = {}) {
   const fx = D / 2;
   const fanStyle = lk.frontFans === 'rs120' ? 'rs120' : lk.frontFans === 'case-argb' ? 'black' : 'case'; /* DK351 : ventilateurs A-RGB génériques (plus la photo d'un autre produit) */
   const frontFanSlots = []; { let y = H / 2 - 0.28 - 0.6; const minY = (lk.kind === 'h5flow' || lk.kind === 'frame4000d' || lk.kind === 'north' || lk.kind === 'dk351') ? -H / 2 + 0.72 : shroudTop + 0.6; while (lk.kind !== 'o11xl' && y >= minY && frontFanSlots.length < 3) { frontFanSlots.push(y); y -= 1.22; } }
-  const phF = PH.photo(item.id, 'front');
-  if (phF) { // façade = photo produit LDLC redressée (silhouette réelle, pieds compris), sur un panneau épais
+  const phF = lk.kind === 'dk351' ? null : PH.photo(item.id, 'front');
+  if (lk.kind === 'dk351') {
+    // DK351 : façade à facettes en relief (inspirée du motif « dragon scale » officiel).
+    const backer = k.painted(0x090b0d, 0.78, { metalness: 0.18 });
+    g.add(k.box(0.036, H - 0.035, W - 0.035, backer, fx - 0.002, 0, 0));
+
+    // Sous-couche d'admission d'air sombre, visible entre les facettes.
+    const intakeMat = perfMat('fine', W * 34, H * 34, 0x22262b, { metalness: 0.32, roughness: 0.72 });
+    const intake = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.055, H - 0.055), intakeMat);
+    intake.rotation.y = Math.PI / 2;
+    intake.position.set(fx + 0.0175, 0, 0);
+    g.add(intake);
+
+    // Une pyramide tronquée visuellement par quatre pans plats, répétée en grille.
+    // Les triangles sont non-indexés afin de conserver des arêtes nettes, comme une tôle emboutie.
+    const positions = [], colors = [];
+    const corners = [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5]];
+    const shades = [0x24282d, 0x171a1e, 0x30353b, 0x1c2025];
+    for (let f = 0; f < 4; f++) {
+      const a = corners[f], b = corners[(f + 1) % 4];
+      const tri = [[0, a[0], a[1]], [0, b[0], b[1]], [0.022, 0, 0]];
+      const col = new THREE.Color(shades[f]);
+      for (const v of tri) {
+        positions.push(v[0], v[1], v[2]);
+        colors.push(col.r, col.g, col.b);
+      }
+    }
+    const scaleGeo = new THREE.BufferGeometry();
+    scaleGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    scaleGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    scaleGeo.computeVertexNormals();
+    scaleGeo.computeBoundingSphere();
+    const scaleMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, vertexColors: true, roughness: 0.43, metalness: 0.28,
+      clearcoat: 0.42, clearcoatRoughness: 0.32, side: THREE.DoubleSide
+    });
+    const cols = 6, rows = 13, marginZ = 0.022, marginY = 0.028;
+    const pitchZ = (W - marginZ * 2) / cols, pitchY = (H - marginY * 2) / rows;
+    const tileW = pitchZ * 0.92, tileH = pitchY * 0.91;
+    const scales = new THREE.InstancedMesh(scaleGeo, scaleMat, cols * rows);
+    const dummy = new THREE.Object3D();
+    let index = 0;
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        dummy.position.set(
+          fx + 0.018,
+          -H / 2 + marginY + (row + 0.5) * pitchY,
+          -W / 2 + marginZ + (col + 0.5) * pitchZ
+        );
+        dummy.scale.set(1, tileH, tileW);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        scales.setMatrixAt(index++, dummy.matrix);
+      }
+    }
+    scales.instanceMatrix.needsUpdate = true;
+    scales.castShadow = true;
+    scales.receiveShadow = true;
+    scales.frustumCulled = false;
+    g.add(scales);
+
+    // Cadre métallique périphérique : quatre profils séparés, légèrement arrondis.
+    const frameMat = k.painted(0x111417, 0.52, { metalness: 0.42 });
+    g.add(k.rbox(0.045, H, 0.026, 0.006, frameMat, fx + 0.006, 0, -W / 2 + 0.013));
+    g.add(k.rbox(0.045, H, 0.026, 0.006, frameMat, fx + 0.006, 0, W / 2 - 0.013));
+    g.add(k.rbox(0.045, 0.026, W - 0.025, 0.006, frameMat, fx + 0.006, H / 2 - 0.013, 0));
+    g.add(k.rbox(0.045, 0.026, W - 0.025, 0.006, frameMat, fx + 0.006, -H / 2 + 0.013, 0));
+
+    // Petit emblème discret en partie haute, plutôt qu'un grand logo inventé.
+    const mark = k.label('DF', 0.075, 0.026, { fg: '#8b929a', font: '700 52px Arial' });
+    mark.rotation.y = Math.PI / 2;
+    mark.position.set(fx + 0.045, H / 2 - 0.055, 0);
+    g.add(mark);
+  } else if (phF) { // Les autres boîtiers conservent leur photo de façade lorsqu'elle existe.
     const fh = W / phF.aspect, fy = H / 2 - fh / 2;
     const fp = PH.quad(phF, W, fh, { alpha: true, bump: 0.8, glow: white ? 0.05 : 0.1, metal: 0.2, env: 0.5 }); fp.rotation.y = Math.PI / 2;
     fp.position.set(fx + 0.032, fy, 0); fp.userData.keep = true; g.add(fp);
-    if (phF.ribs) { fp.geometry = ribbed(W, fh, phF.ribs, 0.075); fp.frustumCulled = false; } // A3 : nervures verticales en relief, calées sur les rainures de la photo
+    if (phF.ribs) { fp.geometry = ribbed(W, fh, phF.ribs, 0.075); fp.frustumCulled = false; }
     g.add(k.box(0.05, bH - 0.04, W - 0.04, k.painted(new THREE.Color(phF.edge).getHex(), 0.55, { metalness: 0.25 }), fx + 0.005, cY, 0));
-    if (lk.kind === 'dk351') for (const s of [-1, 1]) g.add(k.box(0.012, H - 0.3, 0.012, k.rgbMat(0.1 + (s + 1) * 0.1, { baseIntensity: 1.2 }), fx + 0.036, 0, s * (W / 2 - 0.05)));
-  } else if (lk.kind === 'dk351') {
-    const geo = new THREE.ConeGeometry(0.13, 0.07, 4, 1); geo.rotateY(Math.PI / 4); geo.rotateZ(-Math.PI / 2);
-    const mats = []; const nz = 6, ny = Math.floor((H - 0.2) / 0.2);
-    for (let i = 0; i < nz; i++) for (let j = 0; j < ny; j++) mats.push(new THREE.Matrix4().makeTranslation(fx + 0.05, -H / 2 + 0.2 + j * 0.2 + 0.05, -W / 2 + 0.2 + (i + (j % 2) * 0.5) * ((W - 0.4) / (nz - 0.5))));
-    const pm = new THREE.MeshPhysicalMaterial({ color: 0x15161a, roughness: 0.18, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.9 });
-    const im = k.instanced(geo, pm, mats); g.add(im);
-    g.add(k.box(0.02, H - 0.04, W - 0.04, k.plastic(0x050506, 0.3, { transparent: true, opacity: 0.35 }), fx + 0.005, 0, 0));
-    for (const s of [-1, 1]) g.add(k.box(0.06, H - 0.1, 0.05, k.rgbMat(0.1 + (s + 1) * 0.1, { baseIntensity: 2.6 }), fx + 0.02, 0, s * (W / 2 - 0.03)));
-  } else if (lk.kind === 'a3') { // façade A3 : nervures verticales arrondies (aluminium laqué blanc) + bandeau E/S en bas
+  }  } else if (lk.kind === 'a3') { // façade A3 : nervures verticales arrondies (aluminium laqué blanc) + bandeau E/S en bas
     const rib = k.painted(0xeceef0, 0.38, { metalness: 0.25 }); const n = Math.round((W - 0.1) / 0.115), pitch = (W - 0.1) / n;
     const ribH = H - 0.42; const geo = new THREE.CylinderGeometry(pitch * 0.47, pitch * 0.47, ribH, 16, 1, false, 0, Math.PI);
     const mats = []; for (let i = 0; i < n; i++) mats.push(new THREE.Matrix4().makeTranslation(fx - 0.035, -H / 2 + 0.4 + ribH / 2, -W / 2 + 0.05 + pitch * (i + 0.5)));
@@ -181,6 +244,7 @@ export function buildCase(k, item, L0, opts = {}) {
   }
   // Détails propres au darkFlash DK351 : vis moletées du verre trempé et connectique supérieure.
   if (item.id === 'PB00691107') {
+    const topPortX = D / 2 - 0.3;
     const steel = k.metal(0x858b92, 0.28);
     const darkSteel = k.metal(0x25292e, 0.34);
     // Quatre fixations traversantes du panneau en verre 4 mm.
@@ -200,25 +264,25 @@ export function buildCase(k, item, L0, opts = {}) {
       }
     }
     // Bandeau E/S supérieur encastré : deux USB-A, audio, reset et bouton power.
-    const ioPlate = k.rbox(0.78, 0.018, 0.22, 0.012, darkSteel, ioX - 0.12, H / 2 + 0.012, W / 2 - 0.17);
+    const ioPlate = k.rbox(0.78, 0.018, 0.22, 0.012, darkSteel, topPortX - 0.12, H / 2 + 0.012, W / 2 - 0.17);
     g.add(ioPlate);
     for (let i = 0; i < 2; i++) {
-      const port = k.rbox(0.105, 0.012, 0.064, 0.008, k.plastic(0x050607, 0.75), ioX - 0.34 + i * 0.14, H / 2 + 0.023, W / 2 - 0.17);
+      const port = k.rbox(0.105, 0.012, 0.064, 0.008, k.plastic(0x050607, 0.75), topPortX - 0.34 + i * 0.14, H / 2 + 0.023, W / 2 - 0.17);
       g.add(port);
-      g.add(k.box(0.074, 0.002, 0.004, k.metal(0x343a42, 0.35), ioX - 0.34 + i * 0.14, H / 2 + 0.03, W / 2 - 0.17));
+      g.add(k.box(0.074, 0.002, 0.004, k.metal(0x343a42, 0.35), topPortX - 0.34 + i * 0.14, H / 2 + 0.03, W / 2 - 0.17));
     }
     for (let i = 0; i < 2; i++) {
       const jack = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.012, 24), k.metal(0x111315, 0.4));
-      jack.position.set(ioX - 0.02 + i * 0.075, H / 2 + 0.024, W / 2 - 0.17); g.add(jack);
+      jack.position.set(topPortX - 0.02 + i * 0.075, H / 2 + 0.024, W / 2 - 0.17); g.add(jack);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.014, 20), k.plastic(0x030405, 0.8));
-      hole.position.set(ioX - 0.02 + i * 0.075, H / 2 + 0.031, W / 2 - 0.17); hole.rotation.x = -Math.PI / 2; g.add(hole);
+      hole.position.set(topPortX - 0.02 + i * 0.075, H / 2 + 0.031, W / 2 - 0.17); hole.rotation.x = -Math.PI / 2; g.add(hole);
     }
     const power = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.014, 32), steel);
-    power.position.set(ioX + 0.19, H / 2 + 0.024, W / 2 - 0.17); g.add(power);
+    power.position.set(topPortX + 0.19, H / 2 + 0.024, W / 2 - 0.17); g.add(power);
     const powerInset = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.004, 32), k.plastic(0x111315, 0.5));
-    powerInset.position.set(ioX + 0.19, H / 2 + 0.034, W / 2 - 0.17); g.add(powerInset);
+    powerInset.position.set(topPortX + 0.19, H / 2 + 0.034, W / 2 - 0.17); g.add(powerInset);
     const reset = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 20), darkSteel);
-    reset.position.set(ioX + 0.29, H / 2 + 0.023, W / 2 - 0.17); g.add(reset);
+    reset.position.set(topPortX + 0.29, H / 2 + 0.023, W / 2 - 0.17); g.add(reset);
   }
   // ---- façade E/S (haut-avant, ou bas-avant pour l'A3) ----
   const ioY = lk.kind === 'a3' ? -H / 2 + 0.02 : H / 2 + 0.001;
