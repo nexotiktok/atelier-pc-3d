@@ -44,14 +44,14 @@ function totalOf(ids) { const b = resolve(ids); let t = 0; for (const s of STEPS
 let real = null, modP = null, sceneP = null, builtSig = null;
 const loadScript = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
 const load3dModules = () => modP || (modP = (window.PHOTO_INDEX ? Promise.resolve() : loadScript('js/photo-index.js')).then(() => import('./scene3d.js')));
-const pend = { build: null, frame: false, glass: true, rotate: false };
+const pend = { build: null, frame: false, glass: true, rotate: false, airflow: false };
 function ensureScene() {
   if (sceneP) return sceneP;
   window.__texPending = (window.__texPending || 0) + 1; // les scripts de capture attendent __texPending === 0 : couvre aussi le chargement de la 3D
   const ld = $('#load3d'); ld.hidden = false;
   sceneP = load3dModules().then(({ PCScene }) => {
     real = new PCScene($('#viewport')); real.onPick = cat => openStep(cat);
-    real.setRGB(state.rgb); real.setGlass(pend.glass); real.autoRotate = pend.rotate; real.setActive(!$('#builder').classList.contains('hidden'));
+    real.setRGB(state.rgb); real.setGlass(pend.glass); real.autoRotate = pend.rotate; real.setAirflow(pend.airflow); real.setActive(!$('#builder').classList.contains('hidden'));
     if (pend.build) scene.setBuild(pend.build);
     if (pend.frame) { pend.frame = false; real.frameView(); }
     return real;
@@ -67,6 +67,7 @@ const scene = {
   setBuild(b) { pend.build = b; if (!real) return; const sig = JSON.stringify(state.ids); if (sig === builtSig) return; builtSig = sig; real.setBuild(b); watchTex(); },
   frameView() { if (real) real.frameView(); else pend.frame = true; },
   setGlass(v) { pend.glass = v; if (real) real.setGlass(v); },
+  setAirflow(v) { pend.airflow = !!v; if (real) real.setAirflow(pend.airflow); },
   set autoRotate(v) { pend.rotate = v; if (real) real.autoRotate = v; },
   setRGB(o) { if (real) real.setRGB(o); },
   snapshot() { return real ? real.snapshot() : null; },
@@ -88,6 +89,7 @@ function render() {
   renderSteps(b, res); renderCompat(b, res, miss); renderPicker(b);
   $('#empty3d').classList.toggle('hidden', !!b.case);
   scene.setBuild(b);
+  const airflowButton = $('#tAirflow'); if (airflowButton) airflowButton.disabled = !b.case;
   const rgbParts = [b.case?.argb, b.ram?.rgb, b.cooler?.rgb, b.gpu?.rgb, ...b.fans.map(f => f.rgb)].filter(Boolean).length;
   $('#rgbCount').textContent = rgbParts ? `${rgbParts} élément(s) RGB dans la config` : 'Aucun élément RGB pour l\'instant';
 }
@@ -375,6 +377,7 @@ $('#btnStartTpl').onclick = () => document.getElementById('tplTitle').scrollInto
 // ---------- outils vue ----------
 $('#tGlass').onclick = e => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); scene.setGlass(v); };
 $('#tRotate').onclick = e => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); scene.autoRotate = v; };
+$('#tAirflow').onclick = e => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); scene.setAirflow(v); };
 $('#tReset').onclick = () => scene.frameView();
 $('#tShot').onclick = () => { const u = scene.snapshot(); if (!u) return toast('Vue 3D en cours de chargement'); const a = document.createElement('a'); a.href = u; a.download = 'ma-config-pc.png'; a.click(); };
 // ---------- RGB ----------
