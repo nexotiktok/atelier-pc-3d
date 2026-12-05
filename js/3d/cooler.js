@@ -7,8 +7,19 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // Modèles glTF (assets/models/, licences dans le README) : chargés une fois, clonés à chaque reconstruction.
 const glbCache = new Map(), glbReady = new Map();
+async function parseModelAsset(file) {
+  const url = new URL('../../assets/models/' + file, import.meta.url);
+  if (!file.endsWith('.gz')) return new GLTFLoader().loadAsync(url.href);
+  if (typeof DecompressionStream === 'undefined') throw new Error('Ce navigateur ne prend pas en charge les modèles GLB compressés.');
+  const response = await fetch(url.href);
+  if (!response.ok) throw new Error('Chargement du modèle impossible : ' + response.status);
+  const compressed = await response.arrayBuffer();
+  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const buffer = await new Response(stream).arrayBuffer();
+  return new Promise((resolve, reject) => new GLTFLoader().parse(buffer, url.href.replace(/[^/]+$/, ''), resolve, reject));
+}
 export function loadGLB(file) {
-  if (!glbCache.has(file)) glbCache.set(file, new GLTFLoader().loadAsync(new URL('../../assets/models/' + file, import.meta.url).href).then(g => { glbReady.set(file, g); return g; }));
+  if (!glbCache.has(file)) glbCache.set(file, parseModelAsset(file).then(g => { glbReady.set(file, g); return g; }));
   return glbCache.get(file);
 }
 // Matériaux du kit par nom de matériau glTF, préfixe de modèle retiré (« t120_alu_fin » -> « alu_fin »)
