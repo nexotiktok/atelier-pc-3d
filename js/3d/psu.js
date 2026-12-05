@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as T from './textures.js';
 import { MM } from './kit.js';
 import * as PH from './photo.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export function psuSize(item) {
   const sfx = item.form === 'SFX';
@@ -226,7 +227,52 @@ export function buildHDD35(k, item, L0 = {}) {
 }
 
 // ---- SSD M.2 2280 (80 × 22 mm), avec PCB, NAND, contrôleur, contacts et dissipateur optionnel.
+const m2GlbCache = new Map(), m2GlbReady = new Map();
+async function parseM2Asset(file) {
+  const url = new URL('../../assets/models/' + file, import.meta.url);
+  if (!file.endsWith('.gz')) return new GLTFLoader().loadAsync(url.href);
+  if (typeof DecompressionStream === 'undefined') throw new Error('Ce navigateur ne prend pas en charge les modèles GLB compressés.');
+  const response = await fetch(url.href);
+  if (!response.ok) throw new Error('Chargement du modèle M.2 impossible : ' + response.status);
+  const stream = new Blob([await response.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const buffer = await new Response(stream).arrayBuffer();
+  return new Promise((resolve, reject) => new GLTFLoader().parse(buffer, url.href.replace(/[^/]+$/, ''), resolve, reject));
+}
+function loadM2Asset(file) {
+  if (!m2GlbCache.has(file)) m2GlbCache.set(file, parseM2Asset(file).then(gltf => { m2GlbReady.set(file, gltf); return gltf; }));
+  return m2GlbCache.get(file);
+}
+function buildM2GLB(k, item, lk) {
+  const group = new THREE.Group();
+  group.userData.glb = lk.glb;
+  const attach = gltf => {
+    const model = gltf.scene.clone(true);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const length = bounds.max.x - bounds.min.x;
+    const scale = 0.8 / length; // M.2 2280 : 80 mm dans l'unité scène
+    const center = bounds.getCenter(new THREE.Vector3());
+    model.scale.setScalar(scale);
+    model.position.sub(center.multiplyScalar(scale));
+    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    group.add(model);
+    group.userData.size = { l: 0.8, w: 0.22, h: 0.065 };
+  };
+  const ready = m2GlbReady.get(lk.glb);
+  if (ready) { attach(ready); return group; }
+  const fallback = buildM2(k, item, { ...lk, glb: null });
+  fallback.traverse(o => { o.userData.keep = true; });
+  group.add(fallback);
+  loadM2Asset(lk.glb).then(gltf => {
+    group.remove(fallback);
+    attach(gltf);
+    group.updateMatrixWorld(true);
+    k.refresh?.();
+  }).catch(error => console.warn('GLB M.2', lk.glb, error));
+  return group;
+}
+
 export function buildM2(k, item, L0) {
+  if (L0 && L0.glb) return buildM2GLB(k, item, L0);
   const lk = L0 || {}, g = new THREE.Group();
   const board = k.painted(0x123523, 0.58, { metalness: 0.08 });
   const gold = k.metal(0xc9a45b, 0.28);
