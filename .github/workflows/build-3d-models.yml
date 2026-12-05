@@ -31,7 +31,7 @@ jobs:
       - name: Install model tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy trimesh
+          python -m pip install numpy scipy trimesh
       - name: Build Samsung 990 PRO
         run: |
           mkdir -p assets/models
