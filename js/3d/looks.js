@@ -32,7 +32,7 @@ export const LOOKS = {
   PB00718536: { style: 'flare', color: 0x17181a, color2: 0x2b2d31, text: 'FLARE X5' },
   PB00436982: { style: 'lpx', color: 0xeef0f2, color2: 0xd6d9dd, text: 'VENGEANCE' },
   // ---- Stockage ----
-  PB00512964: { m2: '990pro' }, PB00653106: { m2: '990evo' }, PB00662805: { m2: 'p310', heatsink: 0x1a1b1d }, PB00686192: { m2: 'p510', heatsink: 0x18191b }, PB00402116: { sata: '870evo' },
+  PB00512964: { m2: '990pro', glb: 'samsung-990pro.glb.gz' }, PB00653106: { m2: '990evo' }, PB00662805: { m2: 'p310', heatsink: 0x1a1b1d }, PB00686192: { m2: 'p510', heatsink: 0x18191b }, PB00402116: { sata: '870evo' },
   // ---- Alimentations ----
   PB00663406: { color: 0x141516, text: 'RM850e', modular: true }, PB00652455: { color: 0x141414, text: 'PURE POWER 12', modular: false },
   PB00652458: { color: 0x141414, text: 'PURE POWER 12', modular: false }, PB00652459: { color: 0x141414, text: 'PURE POWER 12', modular: false },
@@ -43,7 +43,7 @@ export const LOOKS = {
   PB00672696: { style: 'bq', fins: 0x1a1b1d, top: 0x121314, fan: 'bq', rgb: false, towers: 1, pipes: 4 },
   PB00672815: { style: 'bq', fins: 0xb9c0c7, top: 0x141516, fan: 'bq', rgb: false, towers: 1, pipes: 6 },
   PB00606846: { fins: 0x070708, top: 0x141517, fan: 'black', rgb: false, towers: 1, pipes: 4, pipeCol: 0x1a1a1c, finMetal: 0.0, finRough: 0.85, finEnv: 0.04, baseCol: 0x1a1a1c, photoGlow: 0.02, photoMetal: 0.1, photoTint: 0.55 }, /* Arctic Freezer 36 Black : tour + caloducs noirs (photo LDLC) */
-  PB00658862: { glb: 'arctic-p12.glb', frame: 0x161718, frameEnv: 0.4, blade: 0x121314, hubText: 'ARCTIC', hubFg: '#e8e8e8', hubW: 0.016, hubTextY: -0.0062, hubFont: 'bold 80px Arial' }, /* Arctic P12 (pack de 5) : glTF modélisé sous Blender d'après les photos LDLC de la SKU (tools/blender/arctic_p12.py) */
+  PB00658862: { glb: 'arctic-p12-improved.glb.gz', frame: 0x161718, frameEnv: 0.4, blade: 0x121314, hubText: 'ARCTIC', hubFg: '#e8e8e8', hubW: 0.016, hubTextY: -0.0062, hubFont: 'bold 80px Arial' }, /* Arctic P12 (pack de 5) : glTF modélisé sous Blender d'après les photos LDLC de la SKU (tools/blender/arctic_p12.py) */
   PB00691403: { glb: 'foxspirit-gt120.glb', frame: 0x18191b, blade: 0x0f1011, hubText: 'FOX SPIRIT', hubFg: '#26272a', hubTextY: 0, topText: 'FOX SPIRIT', towers: 1, pipes: 4, fins: 0x151618, top: 0x1a1b1d, finMetal: 0.0, finRough: 0.85, finEnv: 0.04, pipeCol: 0x1e1f21, baseCol: 0x1a1a1c }, /* Fox Spirit GT120 : glTF dérivé du ventirad CC0 Innerscene, retravaillé sous Blender d'après les photos LDLC de la SKU (tools/blender/foxspirit_gt120.py) */
   PB00765346: { glb: 'textorm-t120.glb', hubText: 'TEXTORM', towers: 1, pipes: 4 }, /* Textorm T120 : glTF dérivé du ventirad CC0 Innerscene, retravaillé sous Blender d'après les photos LDLC de la SKU (tools/blender/textorm_t120.py) */
   PB00606845: { fins: 0xb8bec4, top: 0x8c9298, fan: 'black', rgb: false, towers: 1, pipes: 4, photoGlow: 0.03, photoMetal: 0.1, photoTint: 0.6 }, /* dessus = ailette alu (photo LDLC 0) */ /* Arctic Freezer 36 : tour unique alu, capot noir (photo LDLC) */
