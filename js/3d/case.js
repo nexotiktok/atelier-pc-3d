@@ -209,16 +209,16 @@ export function buildCase(k, item, L0, opts = {}) {
     }
     for (let i = 0; i < 2; i++) {
       const jack = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.012, 24), k.metal(0x111315, 0.4));
-      jack.rotation.x = Math.PI / 2; jack.position.set(ioX - 0.02 + i * 0.075, H / 2 + 0.024, W / 2 - 0.17); g.add(jack);
+      jack.position.set(ioX - 0.02 + i * 0.075, H / 2 + 0.024, W / 2 - 0.17); g.add(jack);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.014, 20), k.plastic(0x030405, 0.8));
       hole.position.set(ioX - 0.02 + i * 0.075, H / 2 + 0.031, W / 2 - 0.17); hole.rotation.x = -Math.PI / 2; g.add(hole);
     }
     const power = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.014, 32), steel);
-    power.position.set(ioX + 0.19, H / 2 + 0.024, W / 2 - 0.17); power.rotation.x = Math.PI / 2; g.add(power);
+    power.position.set(ioX + 0.19, H / 2 + 0.024, W / 2 - 0.17); g.add(power);
     const powerInset = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.004, 32), k.plastic(0x111315, 0.5));
-    powerInset.position.set(ioX + 0.19, H / 2 + 0.034, W / 2 - 0.17); powerInset.rotation.x = Math.PI / 2; g.add(powerInset);
+    powerInset.position.set(ioX + 0.19, H / 2 + 0.034, W / 2 - 0.17); g.add(powerInset);
     const reset = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 20), darkSteel);
-    reset.position.set(ioX + 0.29, H / 2 + 0.023, W / 2 - 0.17); reset.rotation.x = Math.PI / 2; g.add(reset);
+    reset.position.set(ioX + 0.29, H / 2 + 0.023, W / 2 - 0.17); g.add(reset);
   }
   // ---- façade E/S (haut-avant, ou bas-avant pour l'A3) ----
   const ioY = lk.kind === 'a3' ? -H / 2 + 0.02 : H / 2 + 0.001;
