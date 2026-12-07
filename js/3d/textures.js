@@ -71,6 +71,18 @@ export function brushed(base = '#9aa3ad', repeat = [1, 1]) {
     for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(${rnd() > .5 ? '255,255,255' : '0,0,0'},${rnd() * .08})`; const y = rnd() * h; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + (rnd() - .5) * 2); g.stroke(); }
   }, { repeat });
 }
+// mouchetis (carénage « éclaboussé » Gigabyte Gaming, finitions grainées) : couleurs cuites, points de 1 à 2 px
+export function speckle(base = '#2a2c2f', dot = '#c9ced4', density = 0.012, repeat = [1, 1]) {
+  return tex('speckle' + base + dot + density, 512, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h); g.fillStyle = dot;
+    const n = w * h * density / 4; for (let i = 0; i < n; i++) { const r = 0.6 + rnd() * 1.4; g.globalAlpha = 0.35 + rnd() * 0.65; g.beginPath(); g.arc(rnd() * w, rnd() * h, r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+  }, { repeat });
+}
+// grain fin (relief) pour les surfaces lisses : évite l'aspect plastique parfait
+export function grain(repeat = [1, 1]) {
+  return tex('grain', 256, 256, (g, w, h) => { const d = g.createImageData(w, h); for (let i = 0; i < d.data.length; i += 4) { const v = 118 + rnd() * 20; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }, { repeat, color: false });
+}
 export function grooves(base = '#3b4048', line = '#23262b', n = 12, horizontal = true, repeat = [1, 1]) {
   return tex('grooves' + base + line + n + horizontal, 256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h); g.fillStyle = line;
@@ -93,10 +105,11 @@ export function honeycomb(base = '#14161a', repeat = [6, 6]) {
     for (const [x, y] of [[16, 16], [48, 16], [0, 48], [32, 48], [64, 48], [16, 80], [48, 80], [32, -16]]) hx(x, y, 12);
   }, { repeat });
 }
-export function label(text, { w = 512, h = 128, bg = 'rgba(0,0,0,0)', fg = '#e8edf2', font = 'bold 64px "Arial Black", Arial, sans-serif', align = 'center', sub = null, subFg = null, italic = false } = {}) {
-  return tex('lbl' + text + bg + fg + font + sub + w + h, w, h, (g) => {
+export function label(text, { w = 512, h = 128, bg = 'rgba(0,0,0,0)', fg = '#e8edf2', font = 'bold 64px "Arial Black", Arial, sans-serif', align = 'center', sub = null, subFg = null, italic = false, fit = false } = {}) {
+  return tex('lbl' + text + bg + fg + font + sub + w + h + fit, w, h, (g) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.fillStyle = fg; g.font = (italic ? 'italic ' : '') + font; g.textAlign = align; g.textBaseline = 'middle';
+    if (fit) { let fs = Math.round(h * 0.82); const f0 = font.replace(/\d+px/, '{}px'); g.font = f0.replace('{}', fs); while (fs > 8 && g.measureText(text).width > w * 0.96) { fs--; g.font = f0.replace('{}', fs); } } // ajusté à la zone relevée
     g.fillText(text, align === 'center' ? w / 2 : 16, sub ? h * 0.4 : h / 2);
     if (sub) { g.fillStyle = subFg || fg; g.font = `bold ${Math.round(h * .2)}px Arial, sans-serif`; g.fillText(sub, align === 'center' ? w / 2 : 16, h * .78); }
   });
@@ -123,6 +136,14 @@ export function fanSticker(text = '', bg = '#15171a', fg = '#d8dde3') {
     g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 64, 0, 7); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke();
     g.fillStyle = fg; g.font = 'bold 26px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 64, 64);
+  });
+}
+// logo de moyeu de ventilateur GPU : texte seul sur fond transparent, ajusté au diamètre
+export function hubLogo(text = '', fg = '#d8dde3') {
+  return tex('hub' + text + fg, 256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); let fs = 64; g.font = `bold ${fs}px Arial`;
+    while (g.measureText(text).width > 190 && fs > 20) { fs -= 2; g.font = `bold ${fs}px Arial`; }
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 130);
   });
 }
 export function m2Label(kind) {

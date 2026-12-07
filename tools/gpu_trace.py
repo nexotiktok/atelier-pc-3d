@@ -145,14 +145,40 @@ def pick(pid):
             # la photo peut être retournée (ventilateurs vers le bas de l'image) : indifférent pour la face
     return best
 
+def finish(gray, mk):
+    # matière d'une zone d'après la photo : brossé (stries orientées), mouchetis (points), lisse ; brillance = reflets à grande échelle.
+    # Les arêtes, textes et vis sont exclus : seule la texture fine de la surface compte.
+    g = gray.astype(np.float32)
+    ed = cv2.dilate(cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 30, 80), np.ones((7, 7), np.uint8))
+    sel = (mk > 0) & (ed == 0)
+    if sel.sum() < 400: return {'t': 'smooth', 'g': 0.3}
+    res = g - cv2.GaussianBlur(g, (0, 0), 2.0)
+    en = float(res[sel].std())
+    gx = cv2.Sobel(res, cv2.CV_32F, 1, 0); gy = cv2.Sobel(res, cv2.CV_32F, 0, 1)
+    jxx, jyy, jxy = (cv2.GaussianBlur(q, (0, 0), 4) for q in (gx * gx, gy * gy, gx * gy))
+    cohm = np.hypot(jxx - jyy, 2 * jxy) / (jxx + jyy + 1e-6)
+    coh = float(np.median(cohm[sel]))
+    ang = (np.degrees(0.5 * np.arctan2(2 * float(jxy[sel].mean()), float((jxx - jyy)[sel].mean()))) + 90) % 180
+    big = cv2.GaussianBlur(g, (0, 0), 12)[sel]; gl = float(np.clip((np.percentile(big, 95) - np.percentile(big, 5)) / 110, 0, 1))
+    pk = ((np.abs(res) > max(10, en * 2.5)) & sel).astype(np.uint8); n, _, st, _ = cv2.connectedComponentsWithStats(pk)
+    dots = int(((st[1:, 4] >= 2) & (st[1:, 4] <= 30)).sum()) / max(1, sel.sum()) * 1e4
+    if dots > 60 and en > 4: t = 'speckle'
+    elif coh > 0.42 and en > 1.6: t = 'brushed'
+    else: t = 'smooth'
+    return {'t': t, 'a': round(float(ang)), 'g': round(gl, 2), 'e': round(en, 1), 'c': round(coh, 2), 'd': round(dots, 1)}
+
 def kmeans_regions(r, m, fans, k=4):
+    gray_o = cv2.cvtColor(r, cv2.COLOR_BGR2GRAY)
     Hh, Ww = r.shape[:2]
     face = (m > 0).astype(np.uint8)
     face = cv2.erode(face, np.ones((5, 5), np.uint8))
     for (x, y, rad) in fans: cv2.circle(face, (int(x), int(y)), int(rad * 1.12), 0, -1)
+    # lissage préservant les bords : efface reflets, rainures et texte avant le regroupement par couleur
+    sm = cv2.pyrMeanShiftFiltering(cv2.resize(r, (Ww // 2, Hh // 2)), 10, 22); sm = cv2.resize(sm, (Ww, Hh), interpolation=cv2.INTER_NEAREST)
+    r = sm
     lab = cv2.cvtColor(r, cv2.COLOR_BGR2LAB).astype(np.float32)
     pts = lab[face > 0]
-    if len(pts) < 500: return [], None
+    if len(pts) < 500: return [], None, {'t': 'smooth', 'g': 0.4}
     crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5)
     _, lbl, ctr = cv2.kmeans(pts[::7], k, None, crit, 3, cv2.KMEANS_PP_CENTERS)
     dist = ((lab[:, :, None, :] - ctr[None, None]) ** 2).sum(-1); full = dist.argmin(-1)
@@ -168,7 +194,7 @@ def kmeans_regions(r, m, fans, k=4):
         bgr = cv2.cvtColor(np.uint8([[ctr[i]]]), cv2.COLOR_LAB2BGR)[0, 0]
         polys = []
         for j, c in enumerate(cnts):
-            if hier[0][j][3] != -1 or cv2.contourArea(c) < Ww * Hh * 0.0012: continue
+            if hier[0][j][3] != -1 or cv2.contourArea(c) < Ww * Hh * 0.002: continue
             a = cv2.approxPolyDP(c, Ww * 0.0025, True)[:, 0, :]
             holes = []
             ch = hier[0][j][2]
@@ -177,13 +203,81 @@ def kmeans_regions(r, m, fans, k=4):
                 ch = hier[0][ch][0]
             nz = lambda p: [[round(float(x) / Ww, 4), round(1 - float(y) / Hh, 4)] for x, y in p]
             polys.append({'p': nz(a), 'h': [nz(h) for h in holes]})
-        if polys: regions.append({'c': '#%02x%02x%02x' % (int(bgr[2]), int(bgr[1]), int(bgr[0])), 'L': float(ctr[i][0]), 'polys': polys})
+        if polys: regions.append({'c': '#%02x%02x%02x' % (int(bgr[2]), int(bgr[1]), int(bgr[0])), 'L': float(ctr[i][0]), 'polys': polys, 'f': finish(gray_o, cv2.erode(mk, np.ones((5, 5), np.uint8)))})
     bb = cv2.cvtColor(np.uint8([[ctr[base]]]), cv2.COLOR_LAB2BGR)[0, 0]
-    return regions, '#%02x%02x%02x' % (int(bb[2]), int(bb[1]), int(bb[0]))
+    bf = finish(gray_o, cv2.erode(((full == base) * 255).astype(np.uint8), np.ones((7, 7), np.uint8)))
+    return regions, '#%02x%02x%02x' % (int(bb[2]), int(bb[1]), int(bb[0])), bf
 
-def ring_color(r, x, y, r0, r1):
+def ring_color(r, x, y, r0, r1, pct=None):
     mk = np.zeros(r.shape[:2], np.uint8); cv2.circle(mk, (int(x), int(y)), int(r1), 255, -1); cv2.circle(mk, (int(x), int(y)), int(r0), 0, -1)
-    v = np.median(r[mk > 0], axis=0); return '#%02x%02x%02x' % (int(v[2]), int(v[1]), int(v[0]))
+    px = r[mk > 0]
+    if pct is None: v = np.median(px, axis=0)
+    else:  # percentile de luminance : la couleur des pales, pas celle des jours entre elles
+        lum = px.astype(np.float32) @ np.float32([0.114, 0.587, 0.299]); sel = px[np.abs(lum - np.percentile(lum, pct)) < 12]; v = np.median(sel if len(sel) else px, axis=0)
+    return '#%02x%02x%02x' % (int(v[2]), int(v[1]), int(v[0]))
+
+def ring_led(r, x, y, rad):
+    # anneau lumineux autour du ventilateur (Gigabyte Gaming, AORUS…) : pixels saturés et lumineux sur la collerette
+    mk = np.zeros(r.shape[:2], np.uint8); cv2.circle(mk, (int(x), int(y)), int(rad * 1.1), 255, -1); cv2.circle(mk, (int(x), int(y)), int(rad * 0.9), 0, -1)
+    hsv = cv2.cvtColor(r, cv2.COLOR_BGR2HSV)[mk > 0]; px = r[mk > 0]; hot = (hsv[:, 1] > 100) & (hsv[:, 2] > 140)
+    if hot.mean() < 0.06: return None
+    v = np.median(px[hot], axis=0); return '#%02x%02x%02x' % (int(v[2]), int(v[1]), int(v[0]))
+
+def refine_circle(gray, m, c):
+    # recale un cercle sur le bord circulaire le plus net (collerette du ventilateur) : centre ±4 %, rayon 80–108 %
+    x, y, rad = c; H, W = gray.shape
+    g = cv2.GaussianBlur(gray, (5, 5), 0).astype(np.float32)
+    mag = cv2.magnitude(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
+    ang = np.linspace(0, 2 * np.pi, 120, endpoint=False); ca, sa = np.cos(ang), np.sin(ang)
+    best = (-1, x, y, rad)
+    for dx in np.linspace(-0.04, 0.04, 5) * rad:
+        for dy in np.linspace(-0.04, 0.04, 5) * rad:
+            for rr in np.linspace(0.75, 1.05, 16) * rad:
+                xs = np.clip((x + dx + rr * ca).astype(int), 0, W - 1); ys = np.clip((y + dy + rr * sa).astype(int), 0, H - 1)
+                if (m[ys, xs] == 0).mean() > 0.02: continue  # le cercle doit rester dans la silhouette de la carte
+                v = mag[ys, xs]; sc = np.median(v) + v.mean() * 0.5  # médiane : le bord doit être continu tout autour
+                if sc > best[0]: best = (sc, x + dx, y + dy, rr)
+    return best[1:] if best[0] >= 0 else (x, y, rad)
+
+def panel_lines(r, m, fans):
+    # arêtes droites du carénage (joints, chanfreins, bandes) hors ventilateurs → rainures en relief
+    Hh, Ww = r.shape[:2]
+    gray = cv2.cvtColor(cv2.bilateralFilter(r, 9, 40, 9), cv2.COLOR_BGR2GRAY)
+    ed = cv2.Canny(gray, 25, 70)
+    keep = cv2.erode((m > 0).astype(np.uint8), np.ones((15, 15), np.uint8))
+    for (x, y, rad) in fans: cv2.circle(keep, (int(x), int(y)), int(rad * 1.1), 0, -1)
+    ed[keep == 0] = 0
+    ls = cv2.HoughLinesP(ed, 1, np.pi / 180, 40, minLineLength=int(Ww * 0.05), maxLineGap=int(Ww * 0.006))
+    out = []
+    if ls is None: return out
+    for x1, y1, x2, y2 in sorted(ls.reshape(-1, 4).astype(int).tolist(), key=lambda q: -np.hypot(q[2] - q[0], q[3] - q[1])):
+        dup = any(abs(x1 - a) + abs(y1 - b) + abs(x2 - c) + abs(y2 - d) < Ww * 0.03 or abs(x1 - c) + abs(y1 - d) + abs(x2 - a) + abs(y2 - b) < Ww * 0.03 for a, b, c, d in out)
+        if not dup: out.append((x1, y1, x2, y2))
+        if len(out) >= 40: break
+    return [[round(a / Ww, 4), round(1 - b / Hh, 4), round(c / Ww, 4), round(d / Hh * -1 + 1, 4)] for a, b, c, d in out]
+
+def text_boxes(r, m, fans):
+    # inscriptions du carénage (nom de gamme) : amas de petits traits très contrastés, alignés horizontalement, hors ventilateurs
+    Hh, Ww = r.shape[:2]; gray = cv2.cvtColor(r, cv2.COLOR_BGR2GRAY)
+    grad = cv2.morphologyEx(gray, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8))
+    _, bw = cv2.threshold(grad, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
+    keep = cv2.erode((m > 0).astype(np.uint8), np.ones((9, 9), np.uint8))
+    for (x, y, rad) in fans: cv2.circle(keep, (int(x), int(y)), int(rad * 1.08), 0, -1)
+    bw[keep == 0] = 0
+    cl = cv2.morphologyEx(bw, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (max(9, Ww // 90), 3)))
+    n, _, st, _ = cv2.connectedComponentsWithStats(cl); out = []
+    for x, y, w, h, a in st[1:]:
+        if h < Hh * 0.025 or h > Hh * 0.09 or w < h * 3.5 or w > Ww * 0.35: continue
+        fill = bw[y:y + h, x:x + w].mean() / 255
+        if not 0.18 < fill < 0.6: continue  # du texte : ni plein, ni vide
+        hs = cv2.cvtColor(r[y:y + h, x:x + w], cv2.COLOR_BGR2HSV).reshape(-1, 3)
+        if ((hs[:, 0] > 12) & (hs[:, 0] < 32) & (hs[:, 1] > 80)).mean() > 0.15: continue  # contacts PCIe dorés
+        roi = r[y:y + h, x:x + w].reshape(-1, 3); lum = roi @ np.float32([0.114, 0.587, 0.299])
+        sel = roi[lum >= np.percentile(lum, 85)] if lum.mean() < 128 else roi[lum <= np.percentile(lum, 15)]
+        if not len(sel): continue
+        fg = np.median(sel, axis=0)
+        out.append([round(x / Ww, 4), round(1 - (y + h) / Hh, 4), round((x + w) / Ww, 4), round(1 - y / Hh, 4), '#%02x%02x%02x' % (int(fg[2]), int(fg[1]), int(fg[0]))])
+    return sorted(out, key=lambda b: -(b[2] - b[0]) * (b[3] - b[1]))[:4]
 
 def trace(pid):
     b = pick(pid)
@@ -198,7 +292,8 @@ def trace(pid):
         fy = ys.mean() < Hh / 2; fx = xs.mean() > Ww / 2
     if fy: r = r[::-1].copy(); m = m[::-1].copy(); cs = [(x, Hh - y, rr) for x, y, rr in cs]
     if fx: r = r[:, ::-1].copy(); m = m[:, ::-1].copy(); cs = [(Ww - x, y, rr) for x, y, rr in cs]
-    cs = sorted(cs, key=lambda c: c[0])
+    gray0 = cv2.cvtColor(r, cv2.COLOR_BGR2GRAY)
+    cs = sorted([refine_circle(gray0, m, c) for c in cs], key=lambda c: c[0])
     nexp = expected_fans(GPUS[pid])
     if pid in FORCE and nexp and len(cs) != nexp:
         # nombre de ventilateurs connu par la gamme : on les répartit sur la zone ventilée relevée
@@ -220,18 +315,22 @@ def trace(pid):
     cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     c = max(cnts, key=cv2.contourArea); a = cv2.approxPolyDP(c, Ww * 0.002, True)[:, 0, :]
     outline = [[round(float(x) / Ww, 4), round(1 - float(y) / Hh, 4)] for x, y in a]
-    regions, base = kmeans_regions(r, m, cs)
+    lines = panel_lines(r, m, cs)
+    texts = text_boxes(r, m, cs)
+    regions, base, bfin = kmeans_regions(r, m, cs)
     fans = []
     for (x, y, rad) in cs:
         fans.append({'u': round(x / Ww, 4), 'v': round(1 - y / Hh, 4), 'r': round(rad / Hh, 4),
-                     'blade': ring_color(r, x, y, rad * 0.4, rad * 0.85), 'hub': ring_color(r, x, y, 0, rad * 0.2), 'bezel': ring_color(r, x, y, rad * 1.0, rad * 1.08)})
+                     'blade': ring_color(r, x, y, rad * 0.4, rad * 0.85, 70), 'led': ring_led(r, x, y, rad), 'hub': ring_color(r, x, y, 0, rad * 0.2), 'bezel': ring_color(r, x, y, rad * 1.0, rad * 1.08)})
     if os.environ.get('SHEET'):
         os.makedirs(OUTDIR, exist_ok=True); vis = r.copy()
         for fn in fans: cv2.circle(vis, (int(fn['u'] * Ww), int((1 - fn['v']) * Hh)), int(fn['r'] * Hh), (0, 0, 255), 3)
+        for a, b, c, d in lines: cv2.line(vis, (int(a * Ww), int((1 - b) * Hh)), (int(c * Ww), int((1 - d) * Hh)), (255, 120, 0), 2)
+        for a, b, c, d, _ in texts: cv2.rectangle(vis, (int(a * Ww), int((1 - d) * Hh)), (int(c * Ww), int((1 - b) * Hh)), (255, 0, 255), 2)
         for rg in regions:
             for p in rg['polys']: cv2.polylines(vis, [np.int32([[x * Ww, (1 - y) * Hh] for x, y in p['p']])], True, (0, 200, 0), 2)
         cv2.imwrite(os.path.join(OUTDIR, pid + '.jpg'), np.vstack([r, vis]))
-    return {'src': f, 'base': base, 'outline': outline, 'fans': fans, 'regions': regions}
+    return {'src': f, 'base': base, 'fin': bfin, 'outline': outline, 'fans': fans, 'regions': regions, 'lines': lines, 'texts': texts}
 
 if __name__ == '__main__':
     # python3 tools/gpu_trace.py id… : relevé dans tools/gpu-trace/<id>.json ; « merge » : assemble js/3d/gpu-trace.js
@@ -243,6 +342,7 @@ if __name__ == '__main__':
             except Exception as e: print(pid, 'ERR', e, flush=True); continue
             if t: json.dump(t, open(os.path.join(D, pid + '.json'), 'w'), separators=(',', ':')); print(pid, t['src'], len(t['fans']), 'fans', len(t['regions']), 'regions', flush=True)
             else: print(pid, 'pas de vue de face', flush=True)
+    if args and args != ['merge']: sys.exit(0)  # relevés en parallèle : l'assemblage se fait une seule fois, avec « merge »
     data = {f[:-5]: json.load(open(os.path.join(D, f))) for f in sorted(os.listdir(D)) if f.endswith('.json')}
     with open(os.path.join(ROOT, 'js/3d/gpu-trace.js'), 'w') as f:
         f.write('// Généré par tools/gpu_trace.py — relevé géométrique des photos LDLC (contour, ventilateurs, zones de couleur)\nexport const GPU_TRACE = ' + json.dumps(data, separators=(',', ':')) + ';\n')
