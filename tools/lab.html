@@ -32,7 +32,7 @@ window.solo = (cat, id, view = 'a') => {
   s.root.add(m); s.root.position.set(0, 0, 0); s.spinners = k.spinners; s.rgbMats = k.rgbMats; s._glowSet = new Set(k.rgbMats); s.dims = { W: 2, H: 3, D: 4 };
   const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()).length();
   const dir = { ph: [1.0, 0.3, 0.55], f34: [0.95, 0.35, 0.75], f34t: [0.95, 0.5, -0.8], bk34: [0.3, 0.75, -0.9], r34: [-0.95, 0.35, 0.75], px: [1.25, 0.12, 0.02], pz: [0.02, 0.12, 1.25], a: [0.55, 0.45, 0.95], front: [0, 0, 1.25], back: [0, 0, 1.25], edge: [0.35, 1.0, 0.45], top: [0, 1.25, 0.01], side: [1.2, 0.2, 0.3] }[view] || [0.55, 0.45, 0.95];
-  const f = cat === 'mobo' || cat === 'case' ? 1.25 : 1; s.camera.position.set(c.x + sz * dir[0] * f, c.y + sz * dir[1] * f, c.z + sz * dir[2] * f); s.controls.target.copy(c); s.controls.update();
+  const f = cat === 'mobo' || cat === 'case' ? 1.25 : cat === 'gpu' ? 1.7 : 1; s.camera.position.set(c.x + sz * dir[0] * f, c.y + sz * dir[1] * f, c.z + sz * dir[2] * f); s.controls.target.copy(c); s.controls.update();
 };
 window.__scene = s; window.__ready = true;
 </script></body></html>
