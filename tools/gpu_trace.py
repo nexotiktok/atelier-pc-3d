@@ -216,6 +216,20 @@ def ring_color(r, x, y, r0, r1, pct=None):
         lum = px.astype(np.float32) @ np.float32([0.114, 0.587, 0.299]); sel = px[np.abs(lum - np.percentile(lum, pct)) < 12]; v = np.median(sel if len(sel) else px, axis=0)
     return '#%02x%02x%02x' % (int(v[2]), int(v[1]), int(v[0]))
 
+def bezel_width(r, m, x, y, rad):
+    # largeur de la collerette : on s'éloigne du bord du ventilateur tant que la couleur reste celle de l'anneau
+    lab = cv2.cvtColor(r, cv2.COLOR_BGR2LAB).astype(np.float32); ref = None; w = 0.0
+    for k in np.arange(1.04, 1.3, 0.02):  # on saute le liseré du bord
+        mk = np.zeros(r.shape[:2], np.uint8); cv2.circle(mk, (int(x), int(y)), int(rad * (k + 0.02)), 255, -1); cv2.circle(mk, (int(x), int(y)), int(rad * k), 0, -1)
+        sel = (mk > 0) & (m > 0)
+        if sel.sum() < 30 or sel.sum() < (mk > 0).sum() * 0.5: break
+        c = np.median(lab[sel], axis=0)
+        if ref is None: ref = c
+        elif np.linalg.norm(c - ref) > 20: break
+        w = k + 0.02 - 1.0
+    if w >= 0.27: w = 0.0  # saturé : mesure peu fiable → largeur par défaut
+    return round(float(w), 3)
+
 def ring_led(r, x, y, rad):
     # anneau lumineux autour du ventilateur (Gigabyte Gaming, AORUS…) : pixels saturés et lumineux sur la collerette
     mk = np.zeros(r.shape[:2], np.uint8); cv2.circle(mk, (int(x), int(y)), int(rad * 1.1), 255, -1); cv2.circle(mk, (int(x), int(y)), int(rad * 0.9), 0, -1)
@@ -321,7 +335,7 @@ def trace(pid):
     fans = []
     for (x, y, rad) in cs:
         fans.append({'u': round(x / Ww, 4), 'v': round(1 - y / Hh, 4), 'r': round(rad / Hh, 4),
-                     'blade': ring_color(r, x, y, rad * 0.4, rad * 0.85, 70), 'led': ring_led(r, x, y, rad), 'hub': ring_color(r, x, y, 0, rad * 0.2), 'bezel': ring_color(r, x, y, rad * 1.0, rad * 1.08)})
+                     'blade': ring_color(r, x, y, rad * 0.4, rad * 0.85, 70), 'led': ring_led(r, x, y, rad), 'bw': bezel_width(r, m, x, y, rad), 'hub': ring_color(r, x, y, 0, rad * 0.2), 'bezel': ring_color(r, x, y, rad * 1.0, rad * 1.08)})
     if os.environ.get('SHEET'):
         os.makedirs(OUTDIR, exist_ok=True); vis = r.copy()
         for fn in fans: cv2.circle(vis, (int(fn['u'] * Ww), int((1 - fn['v']) * Hh)), int(fn['r'] * Hh), (0, 0, 255), 3)

@@ -5,16 +5,16 @@ import * as T from './textures.js';
 
 // Signature de chaque fabricant : nombre de pales, largeur angulaire, courbure, vrillage, détails (anneau, paires, rainures, jante)
 export const FAN_KINDS = {
-  asus:      { n: 11, width: 1.05, curl: 0.55, pitch: [0.62, 0.34], ring: 'full', hub: 0.2, hubShape: 'flat', grooves: 0 },
-  asusAxial: { n: 13, width: 0.98, curl: 0.5, pitch: [0.6, 0.32], ring: 'full', hub: 0.19, hubShape: 'flat', grooves: 0 },
-  gigabyte:  { n: 11, width: 1.12, curl: 0.78, pitch: [0.66, 0.36], ring: null, hub: 0.21, hubShape: 'dome', grooves: 5 },
-  aorus:     { n: 11, width: 1.05, curl: 0.72, pitch: [0.64, 0.36], ring: null, hub: 0.2, hubShape: 'flat', grooves: 3, overlap: true },
-  msi:       { n: 10, width: 0.9, curl: 0.62, pitch: [0.6, 0.34], ring: 'pairs', hub: 0.21, hubShape: 'flat', grooves: 0, torx: true },
-  sapphire:  { n: 9, width: 1.18, curl: 0.7, pitch: [0.64, 0.38], ring: 'rim', hub: 0.2, hubShape: 'dome', grooves: 0 },
-  powercolor:{ n: 9, width: 1.15, curl: 0.82, pitch: [0.66, 0.38], ring: null, hub: 0.2, hubShape: 'flat', grooves: 0 },
-  gainward:  { n: 9, width: 1.1, curl: 0.75, pitch: [0.62, 0.36], ring: null, hub: 0.22, hubShape: 'flat', grooves: 0, notch: true },
-  asrock:    { n: 9, width: 1.08, curl: 0.62, pitch: [0.6, 0.34], ring: 'full', hub: 0.2, hubShape: 'flat', grooves: 4 },
-  generic:   { n: 9, width: 1.08, curl: 0.62, pitch: [0.6, 0.35], ring: null, hub: 0.2, hubShape: 'flat', grooves: 0 },
+  asus:      { n: 11, width: 1.05, curl: 0.55, pitch: [0.62, 0.34], ring: 'full', hub: 0.150, hubShape: 'flat', grooves: 0 },
+  asusAxial: { n: 13, width: 0.98, curl: 0.5, pitch: [0.6, 0.32], ring: 'full', hub: 0.155, hubShape: 'flat', grooves: 0 },
+  gigabyte:  { n: 11, width: 0.86, curl: 0.78, pitch: [0.66, 0.36], ring: null, hub: 0.160, hubShape: 'dome', grooves: 0 },
+  aorus:     { n: 11, width: 1.05, curl: 0.72, pitch: [0.64, 0.36], ring: null, hub: 0.150, hubShape: 'flat', grooves: 3, overlap: true },
+  msi:       { n: 10, width: 0.9, curl: 0.62, pitch: [0.6, 0.34], ring: 'pairs', hub: 0.160, hubShape: 'flat', grooves: 0, torx: true },
+  sapphire:  { n: 9, width: 1.18, curl: 0.7, pitch: [0.64, 0.38], ring: 'rim', hub: 0.150, hubShape: 'dome', grooves: 0 },
+  powercolor:{ n: 9, width: 1.15, curl: 0.82, pitch: [0.66, 0.38], ring: null, hub: 0.150, hubShape: 'flat', grooves: 0 },
+  gainward:  { n: 9, width: 1.1, curl: 0.75, pitch: [0.62, 0.36], ring: null, hub: 0.160, hubShape: 'flat', grooves: 0, notch: true },
+  asrock:    { n: 9, width: 1.08, curl: 0.62, pitch: [0.6, 0.34], ring: 'full', hub: 0.150, hubShape: 'flat', grooves: 4 },
+  generic:   { n: 9, width: 1.08, curl: 0.62, pitch: [0.6, 0.35], ring: null, hub: 0.150, hubShape: 'flat', grooves: 0 },
 };
 export const STYLE_FAN = {
   dual: 'asus', prime: 'asus', proart: 'asus', tuf: 'asusAxial', astral: 'asusAxial',
@@ -67,8 +67,9 @@ function hubMesh(R, thick, shape, bg, fg, text, metalHub) {
   const lathe = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 48); lathe.rotateX(Math.PI / 2);
   const col = new THREE.Color(bg); const hsl = {}; col.getHSL(hsl);
   const metal = metalHub || (hsl.s < 0.12 && hsl.l > 0.45);
-  if (metal) col.multiplyScalar(0.72); // métal : la couleur est la réflectance, la photo est déjà éclairée
-  g.add(new THREE.Mesh(lathe, new THREE.MeshPhysicalMaterial({ color: col, metalness: metal ? 0.6 : 0.05, roughness: metal ? 0.42 : 0.55, specularIntensity: metal ? 1 : 0.4, clearcoat: metal ? 0.2 : 0.1 })));
+  const paint = metal && hsl.l > 0.6; // moyeu argent clair = plastique peint (mat), pas du métal poli
+  if (metal) col.multiplyScalar(paint ? 0.62 : 0.6); // métal : la couleur est la réflectance, la photo est déjà éclairée
+  g.add(new THREE.Mesh(lathe, new THREE.MeshPhysicalMaterial({ color: col, metalness: paint ? 0.2 : metal ? 0.5 : 0.05, roughness: paint ? 0.6 : metal ? 0.5 : 0.55, specularIntensity: paint ? 0.4 : metal ? 0.7 : 0.4, clearcoat: metal ? 0.05 : 0.1 })));
   if (text) { // logo du moyeu : décalque sur la face avant
     const cap = new THREE.Mesh(new THREE.CircleGeometry(R * 0.86, 40), new THREE.MeshStandardMaterial({ map: T.hubLogo(text, fg), transparent: true, roughness: 0.35, metalness: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     cap.position.z = (shape === 'dome' ? thick * 0.42 : thick * 0.3) + 0.002; g.add(cap);
@@ -82,7 +83,7 @@ export function gpuFan(k, { size = 0.9, thick = 0.11, kind = 'generic', bladeCol
   const K = FAN_KINDS[kind] || FAN_KINDS.generic, R = size * 0.485, hubR = size * K.hub;
   const g = new THREE.Group(), rotor = new THREE.Group();
   const bc = new THREE.Color(bladeColor), light = white || (() => { const h = {}; bc.getHSL(h); return h.l > 0.55; })();
-  const bladeM = new THREE.MeshPhysicalMaterial({ color: bc, metalness: 0.02, roughness: light ? 0.42 : 0.5, specularIntensity: light ? 0.8 : 0.35, clearcoat: light ? 0.15 : 0.18, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  const bladeM = new THREE.MeshPhysicalMaterial({ color: bc, metalness: 0.02, roughness: light ? 0.4 : 0.36, specularIntensity: light ? 0.8 : 0.65, clearcoat: light ? 0.15 : 0.35, clearcoatRoughness: 0.3, /* reflets satinés : ce sont eux qui dessinent les pales sur les photos */ side: THREE.DoubleSide });
   const geos = [], step = Math.PI * 2 / K.n, w = step * K.width * (K.torx ? 0.85 : 1);
   for (let i = 0; i < K.n; i++) {
     const tw = K.torx && i % 2 ? 1.1 : 1; // Torx : pales alternées (deux profils)
@@ -97,7 +98,7 @@ export function gpuFan(k, { size = 0.9, thick = 0.11, kind = 'generic', bladeCol
   } else if (K.ring === 'rim') { // Sapphire : jante partielle sur chaque pale
     for (let i = 0; i < K.n; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(R * 0.975, size * 0.008, 6, 16, w * 0.75), bladeM); arc.rotation.z = i * step + K.curl + w * 0.15; arc.scale.z = 2.5; bladeG.add(arc); }
   }
-  rotor.add(hubMesh(hubR, thick, K.hubShape, hub?.bg || '#141517', hub?.fg || '#c9ced3', hub?.text || '', K.hubShape === 'dome' && !light));
+  { const hm = hubMesh(hubR, thick, K.hubShape, hub?.bg || '#141517', hub?.fg || '#c9ced3', hub?.text || '', K.hubShape === 'dome' && !light); hm.position.z = thick * 0.3; rotor.add(hm); } // moyeu un peu en avant : les pieds de pales ne le traversent pas
   // stator : croisillons et moteur visibles entre les pales
   const statM = new THREE.MeshStandardMaterial({ color: 0x0c0d0e, roughness: 0.7 });
   for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(size * 0.022, R * 0.9, 0.012), statM); s.position.set(0, R * 0.5, -thick * 0.45); const p = new THREE.Group(); p.add(s); p.rotation.z = i * Math.PI / 2 + 0.3; g.add(p); }

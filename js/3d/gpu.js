@@ -105,8 +105,11 @@ export function buildGPU(k, item, L0) {
   const finZ0 = 0.06, finZ1 = H - 0.05, nfin = Math.round((L - 0.16) / 0.022);
   const hsH = Math.max(0.1, Th - 0.21); // les ailettes s'arrêtent derrière les ventilateurs
   const finGeo = new THREE.BoxGeometry(0.005, hsH, finZ1 - finZ0);
-  const mats = []; for (let i = 0; i < nfin; i++) mats.push(new THREE.Matrix4().makeTranslation(0.1 + i * 0.022, -0.045 - hsH / 2, (finZ0 + finZ1) / 2));
-  g.add(k.instanced(finGeo, k.metal(0x5d636a, 0.55), mats)); // ailettes vues à travers les pales : sombres sur les photos
+  const TR0 = GPU_TRACE[item.id]; const finHull = TR0 && TR0.fans.length && TR0.outline ? traceShape(TR0.outline, L, H).userData.hull : null; // ailettes rognées au contour relevé : rien ne dépasse du carénage
+  const mats = []; for (let i = 0; i < nfin; i++) { const x = 0.1 + i * 0.022; let a = finZ0, b = finZ1;
+    if (finHull) { const sp = hullSpan(finHull, x); if (!sp) continue; a = Math.max(a, sp[0] + 0.04); b = Math.min(b, sp[1] - 0.04); if (b - a < 0.05) continue; }
+    mats.push(new THREE.Matrix4().compose(new THREE.Vector3(x, -0.045 - hsH / 2, (a + b) / 2), new THREE.Quaternion(), new THREE.Vector3(1, 1, (b - a) / (finZ1 - finZ0)))); }
+  if (mats.length) g.add(k.instanced(finGeo, k.metal(0x41464c, 0.7), mats)); // ailettes vues à travers les pales : sombres sur les photos
   g.add(k.box(L - 0.16, 0.02, finZ1 - finZ0, k.metal(0x4a4f55, 0.5), L / 2 + 0.02, -0.05, (finZ0 + finZ1) / 2));
   const hp = k.metal(0xc8ccd0, 0.22); const nh = L > 2.8 ? 5 : 4;
   { // coudes de caloducs visibles sur la tranche : restent au-dessus de la jupe du carénage et rentrent dans les ailettes
@@ -135,9 +138,9 @@ export function buildGPU(k, item, L0) {
   fanP.forEach(({ x: cx, z: cz, d: Df, t }) => {
     let sh;
     if (S.octBezel) { sh = new THREE.Shape(); const R = Df / 2 + S.bezelW; for (let i = 0; i <= 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; const p = [cx + R * Math.cos(a), cz + R * Math.sin(a)]; i ? sh.lineTo(...p) : sh.moveTo(...p); } }
-    else { sh = new THREE.Shape(); sh.absarc(cx, cz, Df / 2 + S.bezelW, 0, Math.PI * 2, false); }
+    else { sh = new THREE.Shape(); sh.absarc(cx, cz, Df / 2 + (t && t.led ? 0.016 : t && t.bw ? Math.min(0.12, Math.max(0.012, t.bw * Df / 2)) : S.bezelW), 0, Math.PI * 2, false); } // largeur de collerette mesurée sur la photo // anneau LED : fin, comme sur les photos
     sh.holes.push(k.circlePath(Df / 2 - 0.005, cx, cz));
-    const bm = t && t.led ? k.rgbMat(0.15 + fanP.indexOf(fanP.find(q => q.t === t)) * 0.2, { baseIntensity: 2.6 }) : t && S.bezel !== 'rgb' ? new THREE.MeshPhysicalMaterial({ color: photoAlbedo(t.bezel), metalness: 0.4, roughness: 0.32, clearcoat: 0.6 }) : bezM;
+    const bm = t && !t.led && t.bw ? finishMat(photoAlbedo(t.bezel), { t: 'smooth', g: 0.6 }) : t && t.led ? k.rgbMat(0.15 + fanP.indexOf(fanP.find(q => q.t === t)) * 0.2, { baseIntensity: 1.5 }) : t ? new THREE.MeshPhysicalMaterial({ color: photoAlbedo(t.bezel), metalness: 0.4, roughness: 0.32, clearcoat: 0.6 }) : bezM;
     const b = plateXZ(sh, 0.018, bm, 0.004); b.position.y = -Th + 0.014; g.add(b);
   });
   // Plaques d'accent en relief
@@ -155,7 +158,7 @@ export function buildGPU(k, item, L0) {
     const geo = new THREE.BoxGeometry(1, 0.008, 0.009), mats = [];
     for (const [u1, v1, u2, v2] of TR.lines) {
       const x1 = u1 * L, z1 = v1 * H, x2 = u2 * L, z2 = v2 * H, len = Math.hypot(x2 - x1, z2 - z1);
-      if (len < 0.05 || fanP.some(f => Math.hypot((x1 + x2) / 2 - f.x, (z1 + z2) / 2 - f.z) < f.d / 2 + 0.02)) continue;
+      if (len < 0.05 || fanP.some(f => { const t = Math.max(0, Math.min(1, ((f.x - x1) * (x2 - x1) + (f.z - z1) * (z2 - z1)) / (len * len))); return Math.hypot(x1 + t * (x2 - x1) - f.x, z1 + t * (z2 - z1) - f.z) < f.d / 2 + S.bezelW + 0.03; })) continue;
       const m4 = new THREE.Matrix4().compose(new THREE.Vector3((x1 + x2) / 2, -Th - 0.002, (z1 + z2) / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(z2 - z1, x2 - x1)), new THREE.Vector3(len, 1, 1));
       mats.push(m4);
     }
@@ -193,7 +196,7 @@ export function buildGPU(k, item, L0) {
   // Ventilateurs (moyeu au logo de la marque, anneau périphérique ASUS/AORUS)
   fanP.forEach(({ x: cx, z: cz, d: Df, t }) => {
     const blade = t ? (new THREE.Color(t.blade).getHSL({}).l > 0.5 ? new THREE.Color(t.blade).multiplyScalar(0.92).getHex() : 0x141517) : light ? 0xe8eaec : 0x141517; // pales sombres : la couleur photo inclut reflets et ailettes vues au travers
-    const hub = t && S.hub ? { ...S.hub, bg: t.hub } : S.hub;
+    const hub = t && S.hub ? { ...S.hub, bg: t.hub, fg: new THREE.Color(t.hub).getHSL({}).l > 0.55 ? '#1a1b1d' : S.hub.fg } : S.hub; // moyeu clair (argent) : logo sombre, comme sur la photo
     const fi = fanP.findIndex(q => q.x === cx), rev = nf === 3 && fi === 1 && /^(asus|asusAxial|gigabyte|aorus|asrock)$/.test(STYLE_FAN[lk.style] || ''); // ventilateur central à contre-sens
     const f = gpuFan(k, { size: Df, thick: 0.11, kind: STYLE_FAN[lk.style] || 'generic', bladeColor: blade, hub, reverse: rev, white: light });
     f.rotation.x = Math.PI / 2; f.position.set(cx, -Th + 0.09, cz); g.add(f);
@@ -231,14 +234,15 @@ function finishMat(hex, f = {}, metalHint = false) {
     return new THREE.MeshPhysicalMaterial({ specularIntensity: 0.4, map: T.speckle('#' + col.getHexString(), '#' + dot.getHexString(), 0.01, [3, 3]), metalness: 0.15, roughness: 0.55, bumpMap: T.grain([6, 6]), bumpScale: 0.4 });
   }
   const metal = metalHint || (h.s < 0.12 && h.l > 0.35 && gl > 0.5);
-  return new THREE.MeshPhysicalMaterial({ color: col, metalness: metal ? 0.6 : 0.05, roughness: metal ? 0.34 : 0.68 - gl * 0.18, specularIntensity: metal ? 1 : 0.3 + h.l * 0.7, clearcoat: gl * 0.25 * h.l * 1.5, clearcoatRoughness: 0.45, bumpMap: T.grain([6, 6]), bumpScale: 0.15 }); // plastique satiné : le vernis renvoyait le studio clair et grisait les noirs
+  return new THREE.MeshPhysicalMaterial({ color: col, metalness: metal ? (h.l > 0.55 ? 0.35 : 0.6) : 0.05, roughness: metal ? 0.36 : 0.68 - gl * 0.18, specularIntensity: metal ? 1 : 0.3 + h.l * 0.7, clearcoat: gl * 0.25 * h.l * 1.5, clearcoatRoughness: 0.45, bumpMap: T.grain([6, 6]), bumpScale: 0.15 }); // plastique satiné : le vernis renvoyait le studio clair et grisait les noirs
 }
 // Couleur relevée sur photo → couleur de matière : la photo inclut déjà l'éclairage du studio LDLC.
 // Gris neutres désaturés (sinon dominante chaude sous notre éclairage), tons moyens assombris ; les blancs restent blancs.
 export function photoAlbedo(hex, minL = 0) {
   const c = new THREE.Color(hex), h = {}; c.getHSL(h); h.l = Math.max(h.l, minL);
-  if (h.s < 0.2) h.s *= 0.6; // garde la teinte chaude/froide des gris (taupe Sapphire, gris bleuté Eagle)
-  if (h.l < 0.8) h.l *= h.l < 0.15 ? 0.7 : 0.82;
+  if (h.l < 0.12) h.s *= 0.25; // noir : la teinte relevée sur si peu de lumière est du bruit (pas de noir bleuté)
+  else if (h.s < 0.2) h.s *= 0.6; // garde la teinte chaude/froide des gris (taupe Sapphire, gris bleuté Eagle)
+  if (h.l < 0.8) h.l *= h.l < 0.15 ? 0.8 : 0.9;
   return new THREE.Color().setHSL(h.h, h.s, h.l).getHex();
 }
 // Contour relevé : polygone normalisé (u, v) → plan de la carte ; on écarte l'équerre et les contacts PCIe
@@ -253,6 +257,13 @@ function traceShape(pts, L, H) {
   const s = new THREE.Shape(); hull.forEach(([x, z], i) => i ? s.lineTo(x, z) : s.moveTo(x, z)); s.userData = { hull };
   return s;
 }
+// étendue verticale [zmin, zmax] du polygone convexe à l'abscisse x
+function hullSpan(hull, x) {
+  const zs = [];
+  for (let i = 0; i < hull.length; i++) { const [ax, az] = hull[i], [bx, bz] = hull[(i + 1) % hull.length];
+    if ((ax - x) * (bx - x) <= 0 && ax !== bx) zs.push(az + (bz - az) * (x - ax) / (bx - ax)); }
+  return zs.length ? [Math.min(...zs), Math.max(...zs)] : null;
+}
 // distance d'un point au bord du polygone convexe (pour garder chaque trou de ventilateur à l'intérieur du carénage)
 function hullDist(hull, x, z) {
   let d = Infinity;
@@ -266,10 +277,16 @@ function traceRegions(k, g, TR, L, H, Th, plateXZ, fanP = [], style = '') {
   // une zone ne doit jamais masquer un ventilateur : les ventilateurs qu'elle entoure deviennent des trous circulaires exacts ;
   // si elle n'en couvre qu'une partie (relevé imparfait sur une vue de biais), elle est écartée
   const rim = f => Array.from({ length: 16 }, (_, i) => [f.x + Math.cos(i * Math.PI / 8) * (f.d / 2 + 0.012), f.z + Math.sin(i * Math.PI / 8) * (f.d / 2 + 0.012)]);
+  // pièce qui mord sur un ventilateur sans l'entourer (cadre argent entre deux ventilateurs) : on la rogne au cercle au lieu de l'écarter
+  const carve = (pp, f) => { const R = f.d / 2 + 0.014, out = [];
+    for (let i = 0; i < pp.length; i++) { const a = pp[i], b = pp[(i + 1) % pp.length], ax = a[0] * L, az = a[1] * H, bx = b[0] * L, bz = b[1] * H, n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.01));
+      for (let j = 0; j < n; j++) { let x = ax + (bx - ax) * j / n, z = az + (bz - az) * j / n; const dx = x - f.x, dz = z - f.z, dd = Math.hypot(dx, dz);
+        if (dd < R) { x = f.x + dx / (dd || 1) * R; z = f.z + dz / (dd || 1) * R; } out.push([x / L, z / H]); } }
+    return out; };
   const fanHoles = P => { const out = [];
     for (const f of fanP) { const r = rim(f), n = r.filter(([x, z]) => inside(P.p, x, z)).length, c = inside(P.p, f.x, f.z);
-      if (c && n === r.length) out.push(f); else if (c || n) return null; }
-    return out; };
+      if (c && n === r.length) out.push(f); else if (c) return null; else if (n || P.p.some(([u, v]) => Math.hypot(u * L - f.x, v * H - f.z) < f.d / 2 + 0.014)) P = { ...P, p: carve(P.p, f) }; }
+    return { holes: out, P }; };
   const toShape = pp => { const s = new THREE.Shape(); pp.forEach(([u, v], i) => { const x = u * L, z = v * H; i ? s.lineTo(x, z) : s.moveTo(x, z); }); return s; };
   const area = pp => { let a = 0; for (let i = 0; i < pp.length; i++) { const [x1, y1] = pp[i], [x2, y2] = pp[(i + 1) % pp.length]; a += x1 * y2 - x2 * y1; } return Math.abs(a / 2); };
   const items = [];
@@ -277,7 +294,8 @@ function traceRegions(k, g, TR, L, H, Th, plateXZ, fanP = [], style = '') {
   items.sort((a, b) => b.a - a.a);
   const mats = new Map();
   items.forEach((it, n) => {
-    const fh = fanHoles(it.P); if (it.a < 0.0006 || !fh) return;
+    const fr = fanHoles(it.P); if (!fr) return; const fh = fr.holes; it.P = fr.P; it.a = area(it.P.p);
+    { const c = new THREE.Color(it.rg.c), q = {}; c.getHSL(q); const isLed = (q.s > 0.5 && q.l > 0.45) || (q.s > 0.18 && q.l > 0.68); if (it.a < (isLed ? 0.0008 : 0.0018)) return; } // fragments : taches, pas des pièces
     let m = mats.get(it.ri);
     if (!m) {
       const c = new THREE.Color(it.rg.c), hsl = {}; c.getHSL(hsl);

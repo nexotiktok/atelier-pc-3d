@@ -141,8 +141,8 @@ export function fanSticker(text = '', bg = '#15171a', fg = '#d8dde3') {
 // logo de moyeu de ventilateur GPU : texte seul sur fond transparent, ajusté au diamètre
 export function hubLogo(text = '', fg = '#d8dde3') {
   return tex('hub' + text + fg, 256, 256, (g, w, h) => {
-    g.clearRect(0, 0, w, h); let fs = 64; g.font = `bold ${fs}px Arial`;
-    while (g.measureText(text).width > 190 && fs > 20) { fs -= 2; g.font = `bold ${fs}px Arial`; }
+    g.clearRect(0, 0, w, h); let fs = 88; g.font = `bold ${fs}px Arial`;
+    while (g.measureText(text).width > 205 && fs > 20) { fs -= 2; g.font = `bold ${fs}px Arial`; }
     g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 130);
   });
 }
