@@ -21,6 +21,8 @@ class IntroScene extends PCScene {
     this.contact.material.opacity = 0.9; this.renderer.toneMappingExposure = 1.0; this.scene.environmentIntensity = 0.62;
   }
 
+  renderOnce() { /* l'intro tourne toujours en boucle : pas de rendu « à l'arrêt » (il compilerait tout le PC d'un bloc) */ }
+
   stage(build) {
     this.controls.enabled = false; this.renderer.localClippingEnabled = true;
     this.rgb.mode = 'arc-en-ciel'; this.rgb.brightness = 1;
@@ -32,7 +34,7 @@ class IntroScene extends PCScene {
     this.clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), box.min.y - 0.05);
     this._clipAll();
     this._black.clippingPlanes = [this.clip];
-    this.root.visible = true;
+    this.root.visible = false; this.ready = false; this.hold = 0; // le PC n'est montré (et compilé) qu'au balayage
     this._scan(W, D);
     this._fan(W);
     this._shards(box);
@@ -169,8 +171,12 @@ class IntroScene extends PCScene {
   }
 
   tick() {
-    const dt = Math.min(0.05, this.clock.getDelta()); if (!this.camEnd) { this.renderOnce(); return; }
-    const t = this.t += dt;
+    const dt = Math.min(0.05, this.clock.getDelta()); if (!this.camEnd) return;
+    // le PC compile en tâche de fond pendant le ventilateur et l'éclatement ; s'il n'est pas prêt, ralenti puis attente
+    let de = dt;
+    if (!this.ready && this.t > T_REVEAL - 0.7) { this.hold += dt; de = this.t > T_REVEAL - 0.12 ? 0 : dt * 0.15; if (this.hold > 8) this.ready = true; }
+    if (this.ready && !this.root.visible && this.t > T_REVEAL - 0.15) this.root.visible = true;
+    const t = this.t += de;
     if (!this._placed) { this._placeTitle(); this._placed = true; }
     // ventilateur seul : apparaît, tourne, puis se dissout dans l'éclatement
     const fin = ease.out(seg(t, T_FAN, 0.7)), fout = seg(t, T_BURST - 0.1, 0.35);
@@ -230,14 +236,17 @@ export function playIntro(build, { onReady } = {}) {
       sc = window.__intro = new IntroScene(stage); sc.noAdapt = true; sc._setWant('active', false); // boucle coupée tant que tout n'est pas prêt
       sc.stage(build);
       sc.onTime = t => { root.style.setProperty('--p', Math.min(1, t / T_END)); if (t > T_UI) root.classList.add('ui'); if (t > T_END) finish(); };
-      // attendre HDRI et textures (2,5 s max), précompiler les shaders, puis lancer
-      const t0 = performance.now();
+      // démarrage immédiat (ventilateur + éclats : peu de shaders) ; le PC complet compile en parallèle (KHR_parallel_shader_compile)
       const go = () => {
-        if ((window.__texPending || 0) > 0 && performance.now() - t0 < 2500) return void setTimeout(go, 60);
-        try { sc.renderer.compile(sc.scene, sc.camera); } catch (e) { /* compilation à la volée */ }
         root.classList.add('run'); onReady?.(); sc.t = 0; sc._setWant('active', true); sc.clock.getDelta();
+        setTimeout(() => {
+          sc.root.visible = true; let p;
+          try { p = sc.renderer.compileAsync(sc.root, sc.camera, sc.scene); } catch (e) { p = Promise.resolve(); }
+          sc.root.visible = false;
+          Promise.race([p, new Promise(r => setTimeout(r, 9000))]).catch(() => 0).then(() => { sc.ready = true; });
+        }, 120);
       };
-      setTimeout(go, 350); // laisse le HDRI arriver
+      setTimeout(go, 150);
     } catch (e) { console.warn('intro', e); finish(); }
   });
 }
