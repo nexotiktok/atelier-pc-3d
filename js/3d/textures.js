@@ -31,6 +31,9 @@ export function perforation(kind = 'round', repeat = [8, 8]) {
       const hx = (cx, cy, r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } g.fill(); };
       for (const [x, y] of [[32, 32], [96, 32], [0, 96], [64, 96], [128, 96], [0, -32], [128, -32], [64, 160]]) hx(x, y, 27);
     } else if (kind === 'slot') { for (let i = 0; i < 4; i++) g.fillRect(i * 32 + 6, 10, 20, 108); }
+    else if (kind === 'tri') { // triangles tête-bêche (façades « prisme »)
+      for (let r = 0; r < 4; r++) for (let c = -1; c < 5; c++) { const x = c * 32 + (r % 2) * 16, y = r * 32, up = (c + r) % 2 === 0; g.beginPath();
+        if (up) { g.moveTo(x + 4, y + 28); g.lineTo(x + 16, y + 6); g.lineTo(x + 28, y + 28); } else { g.moveTo(x + 4, y + 4); g.lineTo(x + 28, y + 4); g.lineTo(x + 16, y + 26); } g.fill(); } }
     else if (kind === 'fine') { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.beginPath(); g.arc(x * 16 + 8 + (y % 2) * 8, y * 16 + 8, 5.5, 0, 7); g.fill(); } }
   }, { repeat, color: false });
 }

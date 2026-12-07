@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import * as T from './textures.js';
 import { MM } from './kit.js';
 import * as PH from './photo.js';
+import { profile } from './case-profiles.js';
+import { buildFront } from './casefront.js';
 
 // Géométries creuses réutilisables : chaque alvéole est un vrai anneau hexagonal extrudé.
 function hexRingGeometry(axis = 'x', radius = 0.035, wall = 0.005, depth = 0.008) {
@@ -97,7 +99,11 @@ const perfMat = (kind, rx, ry, color, o = {}) => new THREE.MeshStandardMaterial(
 
 export function buildCase(k, item, L0, opts = {}) {
   const lk = Object.assign({ kind: 'generic', body: /blanc|white/i.test(item.color || '') ? 0xd8dbde : 0x151618, glassTint: 0x2a3036, frontFans: 'case', slots: 7 }, L0); /* couleur de coque = « Couleur du boîtier » de la fiche LDLC */
-  const W = item.dims.w * MM, H = item.dims.h * MM, D = item.dims.d * MM;
+  const P = lk.kind === 'generic' ? profile(item.id) : null; /* relevé de façade (photo LDLC) des boîtiers sans modèle dédié */
+  if (P && P.col != null && !(L0 && L0.body)) lk.body = P.col;
+  const dims = (P && P.dims) || item.dims;
+  const W = dims.w * MM, H = dims.h * MM, D = dims.d * MM;
+  let FR = null;
   const white = lk.kind === 'a3';
   const g = new THREE.Group(); const glass = [];
   const body = k.painted(lk.body, white ? 0.55 : 0.5, { metalness: white ? 0.15 : 0.3 });
@@ -216,7 +222,7 @@ export function buildCase(k, item, L0, opts = {}) {
   // ---- façade ----
   const fx = D / 2;
   const fanStyle = lk.frontFans === 'rs120' ? 'rs120' : lk.frontFans === 'case-argb' ? 'black' : 'case'; /* DK351 : ventilateurs A-RGB génériques (plus la photo d'un autre produit) */
-  const frontFanSlots = []; { let y = H / 2 - 0.28 - 0.6; const minY = (lk.kind === 'h5flow' || lk.kind === 'frame4000d' || lk.kind === 'north' || lk.kind === 'dk351') ? -H / 2 + 0.72 : shroudTop + 0.6; while (lk.kind !== 'o11xl' && y >= minY && frontFanSlots.length < 3) { frontFanSlots.push(y); y -= 1.22; } }
+  const frontFanSlots = []; { let y = H / 2 - 0.28 - 0.6; const minY = (lk.kind === 'h5flow' || lk.kind === 'frame4000d' || lk.kind === 'north' || lk.kind === 'dk351') ? -H / 2 + 0.72 : (P && /mesh|glass|pano|grille|fins/.test(P.f)) ? -H / 2 + 0.72 + (P.chin || 0) * MM : shroudTop + 0.6; while (lk.kind !== 'o11xl' && !(P && P.f === 'rack') && y >= minY && frontFanSlots.length < 3) { frontFanSlots.push(y); y -= 1.22; } }
   const phF = lk.kind === 'dk351' ? null : PH.photo(item.id, 'front');
   if (lk.kind === 'dk351') {
     // Support structure and open honeycomb: openings stay visible behind the three ARGB fans.
@@ -327,15 +333,19 @@ export function buildCase(k, item, L0, opts = {}) {
       g.add(k.box(0.03, sh + 0.04, 0.04, k.plastic(0x050506, 0.4), fx - 0.012, baseH / 2, zs)); }
     g.add(k.box(0.06, baseH, W, k.painted(0x0d0e10, 0.6, { metalness: 0.3 }), fx - 0.03, -H / 2 + baseH / 2, 0)); // socle avant (E/S en bas)
     [[0.19, 0.06], [0.05, 0.08], [-0.08, 0.08], [-0.21, 0.08], [-0.34, 0.08], [-0.43, 0.03]].forEach(([z, w]) => g.add(k.box(0.012, 0.035, w, k.plastic(0x050506, 0.4), fx + 0.002, -H / 2 + 0.09, z)));
-  } else g.add(k.box(t, H, W, body, fx - t / 2, 0, 0));
+  } else if (P && (FR = buildFront(k, g, { P, W, H, D, fx, body: lk.body, white, glassMat, tint: lk.glassTint }))) { /* façade générée d'après le relevé photo */ }
+  else g.add(k.box(t, H, W, body, fx - t / 2, 0, 0));
   // ventilateurs d'origine
   const fans = [];
-  const nFront = opts.noFrontFans ? 0 : (item.fansFront || 0);
-  for (let i = 0; i < Math.min(nFront, frontFanSlots.length); i++) { const f = k.fan({ size: 1.2, thick: 0.25, style: fanStyle, rgb: fanStyle !== 'case' || lk.frontFans === 'case-argb', phase: i * 0.15 }); f.rotation.y = Math.PI / 2; f.position.set(fx - 0.2, frontFanSlots[i], 0.05); fans.push(f); g.add(f); }
-  const usedFront = Math.min(nFront, frontFanSlots.length);
-  if (item.fansRear) { const f = k.fan({ size: 1.2, thick: 0.25, style: fanStyle === 'rs120' ? 'rs120' : fanStyle, rgb: fanStyle !== 'case', phase: 0.6 }); f.rotation.y = -Math.PI / 2; f.position.set(-D / 2 + 0.17, rearFanY, rearZ); g.add(f); }
+  const nFront = opts.noFrontFans || W < 1.35 ? 0 : Math.max(item.fansFront || 0, (P && P.fans) || 0);
+  const sideFans = !!(P && P.fanPos === 'side' && D > 3.9); /* boîtiers panoramiques : admission sur le flanc opposé à la vitre */
+  for (let i = 0; i < Math.min(nFront, frontFanSlots.length); i++) { const argb = !!(P && P.argb); const f = k.fan({ size: 1.2, thick: 0.25, style: argb ? 'paargb' : fanStyle, frameColor: argb && lk.body > 0xa00000 ? 0xe4e6e8 : undefined, rgb: argb || fanStyle !== 'case' || lk.frontFans === 'case-argb', phase: i * 0.15 });
+    if (sideFans) { f.rotation.y = 0; f.position.set(fx - 0.78, frontFanSlots[i], trayZ + 0.16); } else { f.rotation.y = Math.PI / 2; f.position.set(fx - 0.2, frontFanSlots[i], 0.05); } fans.push(f); g.add(f); }
+  const usedFront = sideFans ? 0 : Math.min(nFront, frontFanSlots.length);
+  if (item.fansRear) { const f = k.fan({ size: 1.2, thick: 0.25, style: fanStyle === 'rs120' ? 'rs120' : (P && P.argb) ? 'paargb' : fanStyle, frameColor: P && P.argb && lk.body > 0xa00000 ? 0xe4e6e8 : undefined, rgb: !!(P && P.argb) || fanStyle !== 'case', phase: 0.6 }); f.rotation.y = -Math.PI / 2; f.position.set(-D / 2 + 0.17, rearFanY, rearZ); g.add(f); }
   // ---- panneau latéral ----
-  if (item.glass) {
+  const sideGlass = P && P.side ? P.side === 'glass' : item.glass, sideSolid = (P && P.side === 'solid') || lk.solidSide;
+  if (sideGlass) {
     const gm = glassMat(lk.glassTint);
     const gl = k.box(D - (lk.kind === 'o11xl' ? 0.02 : 0.06), H - 0.06, 0.04, gm, lk.kind === 'o11xl' ? -0.01 : 0, 0, W / 2 - 0.02); gl.castShadow = false; gl.userData.glass = true; g.add(gl); glass.push(gl);
     // bord sérigraphié noir
@@ -360,14 +370,14 @@ export function buildCase(k, item, L0, opts = {}) {
       const sm = PH.photoMat(phS, { bump: 0.35, glow: 0.05, metal: 0.1, env: 0.5 }); sm.side = THREE.DoubleSide;
       const sp = new THREE.Mesh(new THREE.PlaneGeometry(D, bH), sm); sp.position.set(0, cY, W / 2 + 0.004); sp.userData.glass = true; sp.userData.opaque = true; sp.userData.keep = true; sp.castShadow = true; g.add(sp); glass.push(sp);
       const sp2 = new THREE.Mesh(new THREE.PlaneGeometry(D, bH), sm); sp2.rotation.y = Math.PI; sp2.scale.x = -1; sp2.position.set(0, cY, -W / 2 - 0.004); sp2.userData.keep = true; g.add(sp2);
-    } else if (lk.solidSide) { // fiche LDLC « Fenêtre : Non » + photo : panneau acier plein
+    } else if (sideSolid) { // fiche LDLC « Fenêtre : Non » + photo : panneau acier plein
       /* une seule tôle affleurante sur tout le flanc (photo LDLC 0) : acier peint grain fin, gris anthracite mat — pas le noir laqué de la coque */
       const powder = new THREE.MeshStandardMaterial({ color: white ? 0xd9dcdf : 0x323438, roughness: 0.82, metalness: 0.2, envMapIntensity: 0.6 });
       const sp = k.rbox(D - 0.04, bH - 0.02, 0.022, 0.012, powder, 0, cY, W / 2 - 0.006); sp.userData.glass = true; sp.userData.opaque = true; sp.userData.keep = true; g.add(sp); glass.push(sp);
     } else {
     const sm = new THREE.MeshStandardMaterial({ map: (/blanc|white/i.test(item.color || '') || white) ? T.microMesh('#eef0f2', '#7d8186', [(D - 0.3) * 14, (H - 0.3) * 14]) : T.microMesh('#1d1e21', '#0b0c0d', [(D - 0.3) * 14, (H - 0.3) * 14]) /* maille de la couleur du boîtier (fiche LDLC) */, transparent: true, opacity: 0.93, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide, depthWrite: false });
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.3, H - 0.3), sm); sp.position.z = W / 2 - 0.012; sp.userData.glass = true; g.add(sp); glass.push(sp); }
-    if (!(lk.solidSide && !phS)) { const fr = k.roundRect(D, bH, 0.08); fr.holes.push(k.roundRect(D - 0.3, bH - 0.3, 0.03));
+    if (!(sideSolid && !phS)) { const fr = k.roundRect(D, bH, 0.08); fr.holes.push(k.roundRect(D - 0.3, bH - 0.3, 0.03));
     const sf = k.extrude(fr, 0.02, body, 0.008); sf.position.set(0, cY, W / 2 - 0.03); sf.userData.glass = true; sf.userData.opaque = true; g.add(sf); glass.push(sf); }
   }
   // Détails propres au darkFlash DK351 : vis moletées du verre trempé et connectique supérieure.
@@ -416,7 +426,7 @@ export function buildCase(k, item, L0, opts = {}) {
   const ioY = lk.kind === 'a3' ? -H / 2 + 0.02 : H / 2 + 0.001;
   const ioX = D / 2 - 0.3;
   const iom = k.plastic(0x08090a, 0.5);
-  if (phTop || lk.ioFront || lk.kind === 'dk351') { /* E/S dédiées au modèle déjà construites en volume */ }
+  if (phTop || lk.ioFront || lk.kind === 'dk351' || (FR && FR.io) || (P && P.f === 'rack')) { /* E/S dédiées au modèle déjà construites en volume */ }
   else if (lk.kind === 'a3' && !phF) { [[-0.5, 0.1], [-0.25, 0.08], [0, 0.08], [0.2, 0.06]].forEach(([dz, w]) => g.add(k.box(0.03, 0.06, w, iom, D / 2 + 0.005, -H / 2 + 0.25, dz))); }
   else {
     const pb = k.cyl(0.06, 0.02, k.metal(0x2a2c30, 0.3), 24); pb.position.set(ioX, ioY + 0.01, W / 2 - 0.35); g.add(pb);
