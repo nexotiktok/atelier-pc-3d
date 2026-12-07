@@ -64,7 +64,10 @@ export function buildGPU(k, item, L0) {
   g.add(k.instanced(finGeo, k.metal(0xb4bbc2, 0.3), mats));
   g.add(k.box(L - 0.16, 0.02, finZ1 - finZ0, k.metal(0x4a4f55, 0.5), L / 2 + 0.02, -0.05, (finZ0 + finZ1) / 2));
   const hp = k.metal(0xc8ccd0, 0.22); const nh = L > 2.8 ? 5 : 4;
-  for (let i = 0; i < nh; i++) { const x0 = 0.6 + i * 0.12; g.add(k.tube([[x0, -0.06, finZ1 - 0.06], [x0 + 0.02, -0.07, H - 0.02], [x0 + 0.12, -hsH * 0.45, H - 0.015], [x0 + 0.2, -hsH * 0.8, H - 0.04], [x0 + 0.22, -hsH * 0.85, finZ1 - 0.08]], 0.02, hp, 24, 8)); }
+  { // coudes de caloducs visibles sur la tranche : restent au-dessus de la jupe du carénage et rentrent dans les ailettes
+    const yLow = Math.max(-hsH * 0.85, -Th + Th * S.skirt + 0.035), yTop = -0.07, zIn = finZ1 - 0.1, zOut = H - 0.035;
+    for (let i = 0; i < nh; i++) { const x0 = 0.6 + i * 0.12, ym = (yTop + yLow) / 2;
+      g.add(k.tube([[x0, yTop, zIn], [x0, yTop, zOut - 0.02], [x0 + 0.03, yTop + 0.002, zOut], [x0 + 0.1, ym, zOut + 0.004], [x0 + 0.17, yLow - 0.002, zOut], [x0 + 0.2, yLow, zOut - 0.02], [x0 + 0.2, yLow, zIn]], 0.018, hp, 48, 10)); } }
   // Carénage côté ventilateurs : contour propre au modèle, percé pour chaque ventilateur
   const nf = lk.fans, step = (L - 0.06) / nf;
   const D = Math.min(H * 0.9, step * (nf === 3 ? 0.97 : 0.9));
@@ -171,9 +174,13 @@ function buildGPUPhoto(k, item, lk, S, L, H, Th) {
   const glowM = PH.glowOverlay(fr); // LED cuites dans la photo (AORUS, Gaming OC) → calque additif piloté par le RGB
   if (glowM) { k.rgbMats.push(glowM); const hid = new THREE.MeshBasicMaterial({ visible: false }); const o = new THREE.Mesh(shr.geometry, [glowM, hid]); o.rotation.copy(shr.rotation); o.position.copy(shr.position); o.userData.keep = true; g.add(o); }
   for (const [cx, cy, R] of fans) {
-    const geo = new THREE.CircleGeometry(R - 0.004, 48); const uv = geo.attributes.uv, pos = geo.attributes.position;
+    // rotor 3D (pales vrillées en relief) ; seul le moyeu reprend la photo (logo de la marque)
+    const f = k.fan({ size: (R - 0.006) / 0.47, thick: 0.1, style: 'gpu', blades: lk.blades || ((GPU_FANS[item.id] || []).length === 2 ? 9 : 11), hub: { text: '' }, bladeColor: lk.bladeCol ?? 0x141517 });
+    f.rotation.x = Math.PI / 2; f.position.set(cx, -Th + 0.07, cy); g.add(f);
+    const rotor = k.spinners[k.spinners.length - 1], hubR = (R - 0.006) / 0.47 * 0.19;
+    const geo = new THREE.CircleGeometry(hubR, 40); const uv = geo.attributes.uv, pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, (cx + pos.getX(i)) / L, (cy + pos.getY(i)) / H);
-    const d = new THREE.Mesh(geo, capM); d.rotation.x = Math.PI / 2; d.position.set(cx, -Th + 0.045, cy); d.castShadow = true; g.add(d); k.spinners.push(d);
+    const d = new THREE.Mesh(geo, capM); d.position.z = 0.1 * 0.3 + 0.003; d.userData.keep = true; rotor.add(d);
     if (glowM) { const o = new THREE.Mesh(geo, glowM); o.position.z = 0.0015; d.add(o); }
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(R, R, ds - 0.03, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.6, side: THREE.BackSide }));
     ring.position.set(cx, -Th + 0.02 + (ds - 0.03) / 2, cy); g.add(ring);

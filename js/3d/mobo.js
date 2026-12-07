@@ -104,9 +104,40 @@ export function buildMobo(k, item, L0) {
   // ---- Bloc de ports arrière ----
   const ioPanel = new THREE.MeshStandardMaterial({ map: T.ioPorts(), metalness: 0.6, roughness: 0.45 });
   at(k.box(0.02, 1.58, 0.44, ioPanel), -0.02, 0.86, 0.22);
+  populate(k, g, bw, bh, item.id);
   A.bw = bw; A.bh = bh;
   g.userData.anchors = A;
   return g;
+}
+
+// Peuplement 3D des zones libres du PCB : composants CMS, petits circuits, condensateurs solides, en-têtes à broches.
+// Positions pseudo-aléatoires reproductibles (graine = référence), jamais sur un volume déjà posé (radiateurs, slots, connecteurs).
+function populate(k, g, bw, bh, seedStr) {
+  let seed = 7; for (const ch of seedStr) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.updateMatrixWorld(true);
+  const occ = []; const bb = new THREE.Box3();
+  g.children.forEach((o, i) => { if (i === 0) return; bb.setFromObject(o); if (bb.max.x - bb.min.x > bw * 0.9) return; occ.push([bb.min.x - 0.03, -bb.max.y - 0.03, bb.max.x + 0.03, -bb.min.y + 0.03]); });
+  const free = (u, v, w, h) => u - w > 0.06 && v - h > 0.06 && u + w < bw - 0.06 && v + h < bh - 0.06 && !occ.some(([a, b, c, d]) => u + w > a && u - w < c && v + h > b && v - h < d);
+  const place = (n, w, h, tries = 8) => { const out = []; for (let i = 0; i < n; i++) for (let t = 0; t < tries; t++) { const u = 0.06 + rnd() * (bw - 0.12), v = 0.06 + rnd() * (bh - 0.12), rot = rnd() < 0.5; const ww = rot ? h : w, hh = rot ? w : h; if (free(u, v, ww / 2, hh / 2)) { out.push([u, v, rot]); if (w > 0.04) occ.push([u - ww / 2 - 0.015, v - hh / 2 - 0.015, u + ww / 2 + 0.015, v + hh / 2 + 0.015]); break; } } return out; };
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), S1 = new THREE.Vector3(1, 1, 1);
+  const inst = (geo, mat, pts, z, scaleFn) => { if (!pts.length) return; const ms = pts.map(([u, v, rot]) => { Q.setFromAxisAngle(Z, rot ? Math.PI / 2 : 0); return new THREE.Matrix4().compose(new THREE.Vector3(u, -v, z), Q, scaleFn ? scaleFn() : S1); }); g.add(k.instanced(geo, mat, ms)); };
+  // circuits intégrés (boîtiers QFN/SOIC noirs mats) : d'abord les gros pour qu'ils trouvent leur place
+  const icM = k.plastic(0x101112, 0.62);
+  inst(new THREE.BoxGeometry(0.11, 0.11, 0.014), icM, place(6, 0.11, 0.11), 0.007);
+  inst(new THREE.BoxGeometry(0.06, 0.06, 0.012), icM, place(18, 0.06, 0.06), 0.006);
+  inst(new THREE.BoxGeometry(0.05, 0.028, 0.012), icM, place(30, 0.05, 0.028), 0.006);
+  // en-têtes à broches (base plastique + rangée de broches dorées)
+  const hdr = place(7, 0.13, 0.05); inst(new THREE.BoxGeometry(0.13, 0.05, 0.025), k.plastic(0x0a0a0b, 0.55), hdr, 0.0125);
+  const pins = []; for (const [u, v, rot] of hdr) for (let i = 0; i < 5; i++) for (const j of [-1, 1]) pins.push(rot ? [u + j * 0.012, v - 0.05 + i * 0.025, false] : [u - 0.05 + i * 0.025, v + j * 0.012, false]);
+  inst(new THREE.BoxGeometry(0.0064, 0.0064, 0.06), k.metal(0xd6b25e, 0.25), pins, 0.04);
+  // condensateurs solides (aluminium, capot à croix)
+  const capPts = place(22, 0.06, 0.06); const capG = new THREE.CylinderGeometry(0.026, 0.026, 0.075, 16); capG.rotateX(Math.PI / 2);
+  inst(capG, k.metal(0x9aa1a8, 0.32), capPts, 0.0375);
+  const capTop = new THREE.CylinderGeometry(0.02, 0.02, 0.002, 12); capTop.rotateX(Math.PI / 2); inst(capTop, k.plastic(0x2a2c30, 0.5), capPts, 0.076);
+  // CMS : résistances / condensateurs céramiques (couleur beige ou noire), très nombreux
+  inst(new THREE.BoxGeometry(0.014, 0.007, 0.0045), k.plastic(0x6e624f, 0.55), place(420, 0.014, 0.007, 3), 0.0025);
+  inst(new THREE.BoxGeometry(0.014, 0.007, 0.0045), k.plastic(0x1a1a1b, 0.4), place(360, 0.014, 0.007, 3), 0.0025);
 }
 
 // ---- Version « photo » : vue de dessus LDLC plaquée sur le PCB ; radiateurs, slots et connecteurs = volumes en relief

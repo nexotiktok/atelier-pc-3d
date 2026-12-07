@@ -4,8 +4,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from './textures.js';
 import * as PH from './photo.js';
+import { autoDetail } from './detail.js';
 const FAN_PHOTO = { rs120: ['PB00655521', 'fan'], slinf: ['PB00503238', 'fan'], arctic: ['PB00681208', 'fan'], bq: ['PB00672696', 'fan'] };
-const PHOTO_ROTOR = { bq: true }; // rotor = disque photo (pales noires réelles) qui tourne
+const PHOTO_ROTOR = {}; // (ancien : disque photo qui tourne — remplacé par des pales 3D en relief)
 // UV angulaires (u = angle autour de l'axe z) pour que le dégradé A-RGB fasse le tour de l'anneau / des pales
 function angularUV(geo) { const p = geo.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (Math.atan2(p.getY(i), p.getX(i)) / (Math.PI * 2) + 1) % 1; uv[i * 2 + 1] = 0.5; } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo; }
 
@@ -16,7 +17,7 @@ export class Kit {
   std(color, o = {}) {
     const key = JSON.stringify([color, Object.entries(o).filter(([k, v]) => typeof v !== 'object')]) + (o.map ? o.map.uuid : '') + (o.alphaMap ? o.alphaMap.uuid : '') + (o.roughnessMap ? o.roughnessMap.uuid : '');
     if (this.matCache.has(key)) return this.matCache.get(key);
-    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.2, ...o });
+    const m = autoDetail(new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.2, ...o }));
     this.matCache.set(key, m); return m;
   }
   metal(color = 0xaab2bc, rough = 0.32, o = {}) { return this.std(color, { metalness: 0.9, roughness: rough, ...o }); }
@@ -52,7 +53,12 @@ export class Kit {
 
   // ---- ventilateur réaliste (face soufflante vers +z) ----
   // style: 'rs120' (pales translucides ARGB Corsair), 'slinf' (miroir infini Lian Li), 'arctic' (P12 A-RGB), 'black', 'bq' (be quiet!), 'pa' (Thermalright), 'gpu', 'case' (ventilo fourni non RGB)
-  fan({ size = 1.2, thick = 0.25, style = 'black', rgb = false, phase = 0, frameColor, blades, hub = null, ring = false, bladeColor = null } = {}) {
+  fan(o = {}) { // enveloppe : les LED créées par un ventilateur sont rattachées à la zone RGB « ventilateurs »
+    const n0 = this.rgbMats.length, g = this._fan(o);
+    for (let i = n0; i < this.rgbMats.length; i++) this.rgbMats[i].userData.fanRgb = true;
+    return g;
+  }
+  _fan({ size = 1.2, thick = 0.25, style = 'black', rgb = false, phase = 0, frameColor, blades, hub = null, ring = false, bladeColor = null } = {}) {
     const g = new THREE.Group(); const s = size, R = s * 0.47;
     const fc = frameColor ?? (style === 'slinf' ? 0x111215 : style === 'pa' || style === 'paargb' ? 0x16181b : style === 'case' ? 0x1a1c20 : 0x121316);
     const frameM = this.plastic(fc, style === 'slinf' ? 0.25 : 0.6, style === 'slinf' ? { metalness: 0.5 } : {});

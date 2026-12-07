@@ -36,14 +36,20 @@ export function retainOnly(used) {
   const keep = new Set(); for (const s of recent) for (const t of s) keep.add(t);
   for (const [k, t] of cache) if (!keep.has(t)) { t.dispose(); cache.delete(k); }
 }
-export function photo(id, face) { const P = window.PHOTO_INDEX || {}; return P[id] && P[id][face] ? P[id][face] : null; }
+// Habillage photo désactivé : les pièces sont rendues en vraie géométrie 3D (modèles procéduraux + glTF Blender).
+// Les anciennes textures photo restent consultables pour comparaison avec ?photos dans l'URL.
+const USE_PHOTOS = typeof location !== 'undefined' && /[?&]photos\b/.test(location.search);
+export function photo(id, face) { if (!USE_PHOTOS) return null; const P = window.PHOTO_INDEX || {}; return P[id] && P[id][face] ? P[id][face] : null; }
 export function maps(e) { return { map: load(e.tex + '.webp', true), normalMap: load(e.tex + '_n.webp'), roughnessMap: load(e.tex + '_r.webp') }; }
 
+// Les cartes de normales sont déduites de la luminance de la photo (heuristique) : à pleine force elles donnent un relief « papier froissé ».
+// Avec l'éclairage HDRI, l'auto-illumination des photos aplatit aussi les volumes : les deux sont atténués.
+const BUMP = 0.3, GLOW = 0.45;
 // Matériau photo : la photo contient déjà l'éclairage studio → métal faible, émission légère pour rester lisible dans un boîtier sombre
 export function photoMat(e, o = {}) {
   const m = maps(e);
-  const mat = new THREE.MeshStandardMaterial({ ...m, roughness: 1, metalness: o.metal ?? 0.15, normalScale: new THREE.Vector2(o.bump ?? 0.6, o.bump ?? 0.6),
-    emissiveMap: m.map, emissive: new THREE.Color(o.glow ?? 0.12, o.glow ?? 0.12, o.glow ?? 0.12), transparent: false, alphaTest: o.alpha ? 0.5 : 0, envMapIntensity: o.env ?? 0.55, side: o.side ?? THREE.FrontSide });
+  const mat = new THREE.MeshStandardMaterial({ ...m, roughness: 1, metalness: o.metal ?? 0.15, normalScale: new THREE.Vector2(BUMP * (o.bump ?? 0.6), BUMP * (o.bump ?? 0.6)),
+    emissiveMap: m.map, emissive: new THREE.Color().setScalar(GLOW * (o.glow ?? 0.12)), transparent: false, alphaTest: o.alpha ? 0.5 : 0, envMapIntensity: o.env ?? 0.55, side: o.side ?? THREE.FrontSide });
   mat.userData.photo = true; return mat;
 }
 export function edgeMat(e, o = {}) {

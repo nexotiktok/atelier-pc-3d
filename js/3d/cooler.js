@@ -4,6 +4,7 @@ import * as T from './textures.js';
 import { MM } from './kit.js';
 import * as PH from './photo.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { addDetail } from './detail.js';
 
 // Modèles glTF (assets/models/, licences dans le README) : chargés une fois, clonés à chaque reconstruction.
 const glbCache = new Map(), glbReady = new Map();
@@ -43,11 +44,26 @@ function glbMats(k, lk) {
     sticker_white: k.std(0xe4e5e6, { metalness: 0, roughness: 0.45 }),
   };
 }
+// Occlusion ambiante cuite sous Blender/Cycles (tools/blender/bake_ao.py) : <modèle>_ao.webp, lue sur le 2e jeu d'UV
+const aoCache = new Map();
+function aoTex(file) {
+  const stem = file.replace(/\.glb(\.gz)?$/, '');
+  if (!aoCache.has(stem)) { const t = new THREE.TextureLoader().load(new URL('../../assets/models/' + stem + '_ao.webp', import.meta.url).href, undefined, undefined, () => {}); t.channel = 1; t.flipY = false; aoCache.set(stem, t); }
+  return aoCache.get(stem);
+}
+function withAO(mat, tex, cache) {
+  if (cache.has(mat)) return cache.get(mat);
+  const c = mat.clone(); c.aoMap = tex; c.aoMapIntensity = 1;
+  if (mat.userData.detail) { delete c.userData.detail; addDetail(c, mat.userData.detail); }
+  cache.set(mat, c); return c;
+}
 function addGLB(k, item, lk, g, gltf, fit = 'height') {
-  const m = gltf.scene.clone(true); const mats = glbMats(k, lk); const S = 1000 * MM; // m -> unités scène
+  const m = gltf.scene.clone(true); const mats = glbMats(k, lk);
+  const ao = aoTex(lk.glb), aoMats = k._aoMats || (k._aoMats = new Map()); const S = 1000 * MM; // m -> unités scène
+  if (fit === 'width') { const rm = []; m.traverse(o => { if (/cable|connector|pwm/i.test(o.name)) rm.push(o); }); rm.forEach(o => o.parent.remove(o)); } // câble PWM : rangé derrière la carte mère dans un vrai montage (sinon il traverse le toit)
   const box = new THREE.Box3().setFromObject(m);
   m.scale.setScalar(fit === 'height' ? S * (item.height / ((box.max.z - box.min.z) * 1000)) : S * ((item.size || 120) / ((box.max.x - box.min.x) * 1000))); // cote de la fiche (hauteur du ventirad / taille du ventilateur)
-  m.traverse(o => { if (o.isMesh) { o.material = mats[o.material.name.replace(/^[a-z0-9]+_/, '')] || o.material; k.sh(o); } });
+  m.traverse(o => { if (o.isMesh) { const base = mats[o.material.name.replace(/^[a-z0-9]+_/, '')] || o.material; o.material = o.geometry.attributes.uv1 ? withAO(base, ao, aoMats) : base; k.sh(o); } });
   const rotor = m.getObjectByName('rotor');
   if (rotor) { // pivot : la rotation locale Z du rotor = axe du ventilateur
     const piv = new THREE.Group(); piv.position.copy(rotor.position); piv.quaternion.copy(rotor.quaternion); rotor.parent.add(piv); piv.add(rotor);
@@ -113,7 +129,7 @@ export function buildAir(k, item, L0) {
   fans.forEach((fx, i) => { const f = k.fan({ size: 1.2, thick: 0.25, style: lk.fan, rgb: lk.rgb, phase: 0.7 + i * 0.2 }); f.rotation.y = Math.PI / 2; f.position.set(fx, 0, Math.min(fz, H - 0.62)); g.add(f); });
   // face avant = photo produit (ventilateur, tranche des ailettes, caloducs), silhouette réelle
   const ph = PH.photo(item.id, 'front');
-  if (ph && !lk.rgb) { // (version A-RGB : ventilateurs 3D pilotables plutôt qu'un disque arc-en-ciel figé)
+  if (ph && !lk.rgb && lk.photoFront) { // désactivé par défaut : la photo plate masquait le vrai ventilateur 3D (effet « image collée ») // (version A-RGB : ventilateurs 3D pilotables plutôt qu'un disque arc-en-ciel figé)
     const fw = H * ph.aspect; const sl = PH.slab(ph, fw, H, 0.03, { sideMat: k.painted(0x141517, 0.6) /* tranche = cadre noir du ventilateur, pas la couleur moyenne (cuivrée) */, bump: 0.8, glow: lk.photoGlow ?? 0.1, metal: lk.photoMetal ?? 0.3, bevel: 0.004, alpha: true }); /* version noire : peu d'émission, sinon la façade paraît grise dans un boîtier clair */
     if (lk.photoTint) sl.material[0].color.setScalar(lk.photoTint); /* photo de studio sur-exposée par l'éclairage du boîtier : ramène le noir mat du produit */
     // dalle dans le plan (y,z) face à +x : X→-y… on oriente la photo pour qu'elle se lise depuis l'avant

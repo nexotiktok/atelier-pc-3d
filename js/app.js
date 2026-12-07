@@ -92,6 +92,7 @@ function render() {
   const airflowButton = $('#tAirflow'); if (airflowButton) airflowButton.disabled = !b.case;
   const rgbParts = [b.case?.argb, b.ram?.rgb, b.cooler?.rgb, b.gpu?.rgb, ...b.fans.map(f => f.rgb)].filter(Boolean).length;
   $('#rgbCount').textContent = rgbParts ? `${rgbParts} élément(s) RGB dans la config` : 'Aucun élément RGB pour l\'instant';
+  try { renderZones(); } catch (e) { /* zones RGB pas encore initialisées */ }
 }
 function renderSteps(b, res) {
   const locked = !b.case;
@@ -102,7 +103,7 @@ function renderSteps(b, res) {
     const sel = s.multi ? (v.length ? v.map(x => x.name).join(' + ') : 'Aucun') : (v ? v.name : 'Non choisi');
     const price = s.multi ? v.reduce((t, x) => t + x.price, 0) : v?.price;
     return `<button class="step ${current === s.key ? 'active' : ''} ${has ? 'done' : ''} ${bad ? 'bad' : w ? 'warnd' : ''}" data-step="${s.key}" ${locked && i > 0 ? 'disabled title="Choisissez d\'abord un boîtier"' : ''}>
-      <span class="ico">${bad ? '✕' : has ? '✓' : s.icon}</span>
+      <span class="ico">${String(i + 1).padStart(2, '0')}</span>
       <span><span class="lbl">${s.label}${s.req ? '<span class="req">requis</span>' : ''}<i>${has ? eur(price) : ''}</i></span><span class="sel ${has ? '' : 'none'}">${esc(sel)}</span></span></button>`;
   }).join('') + '</div>' + (b.case ? `<div class="summary"><div class="power">Consommation estimée en pointe : <b>${p.total} W</b><div class="bar"><i style="width:${b.psu ? Math.min(100, p.total / b.psu.watts * 100) : 0}%"></i></div>
      ${b.psu ? `Alimentation : ${b.psu.watts} W (${Math.round(p.total / b.psu.watts * 100)} % de charge)` : 'Alimentation non choisie'} · recommandé ≥ ${p.recommended} W
@@ -212,7 +213,7 @@ function renderPicker(b) { // rendu complet : changement d'étape ou de config
   const selList = step.multi && selIds.length ? `<div class="selected-list">${selIds.map((id, k) => BY_ID[id] ? `<div class="row"><span>${esc(BY_ID[id].name)}</span><span>${eur(BY_ID[id].price)} <button class="btn small" data-rm="${k}">Retirer</button></span></div>` : '').join('')}</div>` : '';
   if (!facetVals.has(current)) facetVals.set(current, defs.map(([, fn]) => [...new Set((BY_CAT[current] || []).map(fn))].sort()));
   const fv = facetVals.get(current);
-  $('#picker').innerHTML = `<div class="pk-head"><h2>${step.icon} ${step.label} ${step.req ? '<span class="req">requis</span>' : ''}</h2>
+  $('#picker').innerHTML = `<div class="pk-head"><h2><span class="pk-num">${String(STEPS.indexOf(step) + 1).padStart(2, '0')}</span>${step.label} ${step.req ? '<span class="req">requis</span>' : ''}</h2>
     <input class="search" id="pkSearch" type="search" placeholder="Rechercher un modèle, une marque…" aria-label="Rechercher dans ${esc(step.label)}" value="${esc(f.q)}" autocomplete="off">
     <div class="filters">${defs.map(([name], k) => `<select data-facet="${esc(name)}" aria-label="${esc(name)}"><option value="">${esc(name)} : tous</option>${fv[k].map(v => `<option ${f.facets[name] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`).join('')}
  <select id="pkSort">${current === 'gpu' ? `<option value="reco" ${f.sort === 'reco' ? 'selected' : ''}>Recommandées (génération actuelle d'abord)</option><option value="perf" ${f.sort === 'perf' ? 'selected' : ''}>Performance mesurée (1440p)</option>` : ''}<option value="price" ${f.sort === 'price' ? 'selected' : ''}>Prix croissant</option><option value="price-desc" ${f.sort === 'price-desc' ? 'selected' : ''}>Prix décroissant</option><option value="name" ${f.sort === 'name' ? 'selected' : ''}>Nom</option></select>
@@ -379,24 +380,54 @@ $('#tGlass').onclick = e => { const v = e.target.getAttribute('aria-pressed') !=
 $('#tRotate').onclick = e => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); scene.autoRotate = v; };
 $('#tAirflow').onclick = e => { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); scene.setAirflow(v); };
 $('#tReset').onclick = () => scene.frameView();
+{ const st = $('#tStudio'); const dark = () => { try { return localStorage.getItem('ap3d-studio') === 'sombre'; } catch (e) { return false; } };
+  st.setAttribute('aria-pressed', dark()); st.onclick = () => { const v = !dark(); st.setAttribute('aria-pressed', v); try { localStorage.setItem('ap3d-studio', v ? 'sombre' : 'clair'); } catch (e) { /* stockage indisponible */ } if (real) real.setStudio(v ? 'sombre' : 'clair'); }; }
 $('#tShot').onclick = () => { const u = scene.snapshot(); if (!u) return toast('Vue 3D en cours de chargement'); const a = document.createElement('a'); a.href = u; a.download = 'ma-config-pc.png'; a.click(); };
 // ---------- RGB ----------
-$('#swatches').innerHTML = SWATCHES.map(c => `<button style="background:${c}" data-c="${c}" title="${c}"></button>`).join('');
-document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setRGB({ color: b.dataset.c, mode: state.rgb.mode === 'arc-en-ciel' ? 'statique' : state.rgb.mode }); });
+// Réglage général + zones (boîtier, ventilateurs, mémoire, carte graphique, refroidissement) pouvant s'en écarter.
+const ZONES = [['all', 'Tout'], ['case', 'Boîtier'], ['fans', 'Ventilateurs'], ['ram', 'Mémoire'], ['gpu', 'Carte graphique'], ['cooler', 'Refroidissement']];
+let rgbZone = 'all';
+const zoneOf = z => (state.rgb.zones || (state.rgb.zones = {}))[z] || (state.rgb.zones[z] = {});
+const eff = z => { const g = state.rgb; if (z === 'all') return g; const o = (g.zones || {})[z] || {}; return { mode: o.mode || g.mode, color: o.color || g.color, on: o.on !== false }; };
+function rgbZonesPresent() {
+  const b = resolve(); const p = new Set(['all']);
+  if (b.case?.argb) { p.add('case'); p.add('fans'); }
+  if (b.fans.some(f => f.rgb)) p.add('fans'); if (b.ram?.rgb) p.add('ram'); if (b.gpu?.rgb) p.add('gpu'); if (b.cooler?.rgb) p.add('cooler');
+  return p;
+}
+function renderZones() {
+  const pres = rgbZonesPresent(); if (!pres.has(rgbZone)) rgbZone = 'all';
+  $('#rgbZones').innerHTML = ZONES.filter(([z]) => pres.has(z)).map(([z, l]) => { const e = eff(z); const own = z !== 'all' && Object.keys((state.rgb.zones || {})[z] || {}).length;
+    const dot = !e.on ? 'off' : e.mode === 'arc-en-ciel' || e.mode === 'spectre' ? 'rainbow' : '';
+    return `<button role="tab" aria-selected="${z === rgbZone}" data-zone="${z}" class="${own ? 'own' : ''}"><i class="dot ${dot}" style="${dot ? '' : 'background:' + e.color}"></i>${l}</button>`; }).join('');
+  document.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => { rgbZone = b.dataset.zone; syncRGBUI(); });
+}
+$('#swatches').innerHTML = SWATCHES.map(c => `<button style="background:${c}" data-c="${c}" title="${c}" aria-label="Couleur ${c}"></button>`).join('');
+const colorMode = m => m === 'arc-en-ciel' || m === 'spectre' ? 'statique' : m; // choisir une couleur sort des modes multicolores
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => setRGB({ color: b.dataset.c, mode: colorMode(eff(rgbZone).mode) }));
 document.querySelectorAll('#rgbModes button').forEach(b => b.onclick = () => setRGB({ mode: b.dataset.mode }));
-$('#rgbColor').oninput = e => setRGB({ color: e.target.value, mode: state.rgb.mode === 'arc-en-ciel' ? 'statique' : state.rgb.mode });
-$('#rgbBright').oninput = e => setRGB({ brightness: +e.target.value });
-$('#rgbSpeed').oninput = e => setRGB({ speed: +e.target.value });
+$('#rgbColor').oninput = e => setRGB({ color: e.target.value, mode: colorMode(eff(rgbZone).mode) });
+$('#rgbBright').oninput = e => setRGB({ brightness: +e.target.value }, true);
+$('#rgbSpeed').oninput = e => setRGB({ speed: +e.target.value }, true);
 $('#rgbOn').onchange = e => setRGB({ on: e.target.checked });
-function setRGB(o) { Object.assign(state.rgb, o); scene.setRGB(state.rgb); syncRGBUI(); if (state.ids.case) history.replaceState(null, '', '#b=' + encode()); }
+$('#rgbSync').onchange = e => { if (e.target.checked && rgbZone !== 'all') { delete state.rgb.zones[rgbZone]; setRGB({}); } else if (!e.target.checked) setRGB({ mode: eff(rgbZone).mode }); };
+function setRGB(o, global = false) {
+  if (rgbZone === 'all' || global) Object.assign(state.rgb, o);
+  else { const z = zoneOf(rgbZone); for (const [k, v] of Object.entries(o)) z[k] = v; }
+  scene.setRGB(state.rgb); syncRGBUI(); if (state.ids.case) history.replaceState(null, '', '#b=' + encode());
+}
 function syncRGBUI() {
-  scene.setRGB(state.rgb);
-  document.querySelectorAll('#rgbModes button').forEach(b => b.classList.toggle('on', b.dataset.mode === state.rgb.mode));
-  $('#rgbColor').value = state.rgb.color; $('#rgbBright').value = state.rgb.brightness; $('#rgbSpeed').value = state.rgb.speed; $('#rgbOn').checked = state.rgb.on;
+  scene.setRGB(state.rgb); renderZones();
+  const e = eff(rgbZone), z = rgbZone !== 'all';
+  document.querySelectorAll('#rgbModes button').forEach(b => b.classList.toggle('on', b.dataset.mode === e.mode));
+  $('#rgbColor').value = e.color; $('#rgbHex').textContent = e.color.toUpperCase();
+  $('#rgbBright').value = state.rgb.brightness; $('#rgbSpeed').value = state.rgb.speed; $('#rgbOn').checked = e.on;
+  $('#rgbSyncWrap').hidden = !z; $('#rgbSync').checked = z && !Object.keys((state.rgb.zones || {})[rgbZone] || {}).length;
+  document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c.toLowerCase() === e.color.toLowerCase() && e.mode !== 'arc-en-ciel' && e.mode !== 'spectre'));
 }
 // ---------- landing ----------
-$('#statParts').textContent = ITEMS.length;
-$('#statDate').textContent = new Date(CAT.meta.generated).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+$('#statParts').textContent = ITEMS.length.toLocaleString('fr-FR');
+$('#statDate').textContent = new Date(CAT.meta.generated).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 $('#templates').innerHTML = TEMPLATES.map((t, k) => { const b = resolve(t.ids); return `<button class="tpl" data-tpl="${k}"><h3>${esc(t.name)}</h3><span style="color:var(--muted)">${esc(t.desc)}</span><span class="price">${eur(totalOf(t.ids))}</span><ul><li>${esc(b.cpu.name)}</li><li>${esc(b.gpu.name)}</li><li>${esc(b.ram.name)}</li><li>${esc(b.case.name)}</li></ul></button>`; }).join('');
 document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => loadIds(TEMPLATES[+b.dataset.tpl].ids));
 // ---------- démarrage ----------

@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { Kit, MM } from './3d/kit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from './3d/textures.js';
@@ -32,6 +33,39 @@ function studioEnv() {
   box(2, 10, 14, 3, -4, 0, 0, 2.0);         // latéral
   return sc;
 }
+// Fond studio photo : dégradé vertical (canvas) — clair (cyclorama gris chaud) ou sombre (graphite)
+const STUDIO = {
+  clair: { top: '#e9e7e3', mid: '#d8d6d1', bot: '#c9c7c2', floor: 0xcfcdc8, shadow: 0.8, exposure: 1.0, env: 1.0 },
+  sombre: { top: '#2a2c30', mid: '#1b1c1f', bot: '#111214', floor: 0x17181b, shadow: 0.9, exposure: 0.95, env: 0.75 },
+};
+function gradientTex(c) {
+  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 512; const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, c.top); gr.addColorStop(0.55, c.mid); gr.addColorStop(1, c.bot);
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// Ombre de contact : rectangle très flou sous le boîtier (ce que l'œil attend d'une photo studio)
+function contactTex() {
+  const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); const im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    // distance à un rectangle (empreinte du boîtier = 1/1.3 de la dalle), puis décroissance douce type pénombre
+    const u = Math.abs((x + 0.5) / N - 0.5) * 2, v = Math.abs((y + 0.5) / N - 0.5) * 2, k = 1 / 1.3;
+    const dx = Math.max(0, u - k), dy = Math.max(0, v - k), d = Math.hypot(dx, dy) / (1 - k);
+    const inner = Math.max(u, v) < k ? 1 : 0, a = Math.pow(Math.max(0, 1 - d), 2.2) * (0.75 + 0.25 * inner);
+    const i = (y * N + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 0; im.data[i + 3] = Math.round(a * 255);
+  }
+  g.putImageData(im, 0, 0); return new THREE.CanvasTexture(cv);
+}
+// Sol « infini » : se fond dans le dégradé du fond (alpha radial), ne garde que les ombres et un très léger reflet
+function floorMat(color) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.0, transparent: true });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFP = position.xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFP;')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= 1.0 - smoothstep(4.5, 13.0, length(vFP));');
+  };
+  return m;
+}
+const ZONE_OF = { case: 'case', fans: 'fans', ram: 'ram', gpu: 'gpu', cooler: 'cooler', mobo: 'case', cpu: 'case', psu: 'case', ssd: 'case' };
 const RED = () => new THREE.MeshBasicMaterial({ color: 0xff1030, transparent: true, opacity: 0.6, depthWrite: false, depthTest: false });
 function redBox(w, h, d) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), RED()); m.renderOrder = 10; const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xff4060, depthTest: false })); e.renderOrder = 11; m.add(e); m.userData.over = true; return m; }
 
@@ -41,16 +75,20 @@ export class PCScene {
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     r.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.2;
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.0; // Khronos PBR Neutral : couleurs produit fidèles (pas de rendu « jeu vidéo »)
     r.shadowMap.enabled = true; r.info.autoReset = false; r.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(r.domElement);
     T.setAniso(Math.min(8, r.capabilities.getMaxAnisotropy()));
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0c0f14);
-    this.scene.fog = new THREE.Fog(0x0c0f14, 16, 34);
-    const pm = new THREE.PMREMGenerator(r);
-    this.scene.environment = pm.fromScene(studioEnv(), 0.02).texture; // studio photo : softboxes (reflets métal crédibles)
+    const pm = this._pm = new THREE.PMREMGenerator(r);
+    this.scene.environment = pm.fromScene(studioEnv(), 0.02).texture; // doublure le temps de charger le HDRI
     this.scene.environmentIntensity = 1.0;
+    // HDRI de studio photo réel (Poly Haven « Studio Small 09 », CC0) : reflets de vraies boîtes à lumière sur le métal et la vitre
+    new RGBELoader().load(new URL('../assets/env/studio_small_09_1k.hdr', import.meta.url).href, hdr => {
+      hdr.mapping = THREE.EquirectangularReflectionMapping; const env = pm.fromEquirectangular(hdr).texture; hdr.dispose();
+      const old = this.scene.environment; this.scene.environment = env; old?.dispose?.(); if (this._paused) this.renderOnce();
+    }, undefined, e => console.warn('HDRI', e));
+    this.scene.environmentRotation = new THREE.Euler(0, -0.6, 0);
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.05, 100);
     this.camera.position.set(4.2, 2.4, 8.2);
     this.controls = new OrbitControls(this.camera, r.domElement);
@@ -58,21 +96,23 @@ export class PCScene {
     this.controls.minDistance = 1.2; this.controls.maxDistance = 22;
     this.controls.maxPolarAngle = Math.PI * 0.92;
     // éclairage studio
-    this.scene.add(new THREE.HemisphereLight(0xdde8ff, 0x1a1612, 0.35));
+    this.scene.add(new THREE.HemisphereLight(0xf4f2ee, 0x2a2724, 0.3));
     const key = this.key = new THREE.DirectionalLight(0xfff4e8, 2.2); key.position.set(4, 9, 8); key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
     Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -2, near: 1, far: 30 });
     this.scene.add(key); this.scene.add(key.target);
-    const rim = new THREE.DirectionalLight(0x9fc0ff, 1.1); rim.position.set(-7, 5, -6); this.scene.add(rim);
+    const rim = new THREE.DirectionalLight(0xe8eef5, 0.9); rim.position.set(-7, 5, -6); this.scene.add(rim);
     const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(6, 2, -3); this.scene.add(fill);
     this.interior = new THREE.PointLight(0xffffff, 0, 6, 2); this.scene.add(this.interior);
     this.inner2 = new THREE.PointLight(0xffffff, 0, 5, 2); this.scene.add(this.inner2);
-    this.fillIn = new THREE.PointLight(0xf4f6ff, 0, 7, 1.4); this.scene.add(this.fillIn); // remplissage neutre intérieur (matières lisibles même en RGB)
+    this.fillIn = new THREE.PointLight(0xfbf8f3, 0, 7, 1.4); this.scene.add(this.fillIn); // remplissage neutre intérieur (matières lisibles même en RGB)
     this.work = new THREE.SpotLight(0xfff4ea, 0, 9, 1.1, 1, 1.5); this.scene.add(this.work); this.scene.add(this.work.target); // éclairage intérieur neutre (derrière la vitre : pas de reflet parasite)
     // sol : socle mat recevant les ombres + anneau discret
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 96), new THREE.MeshStandardMaterial({ color: 0x14181e, roughness: 0.82, metalness: 0.1 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; this.floor = floor; this.scene.add(floor);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.23, 128), new THREE.MeshBasicMaterial({ color: 0x2b3442 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002; this.scene.add(ring);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 96), floorMat(0xcfcdc8));
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = -1; this.floor = floor; this.scene.add(floor);
+    const contact = this.contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTex(), transparent: true, depthWrite: false, opacity: 0.5, toneMapped: false }));
+    contact.rotation.x = -Math.PI / 2; contact.position.y = 0.004; contact.visible = false; this.scene.add(contact);
+    this.setStudio((() => { try { return localStorage.getItem('ap3d-studio'); } catch (e) { return null; } })() || 'clair');
     this.root = new THREE.Group(); this.scene.add(this.root);
     // post-traitement : MSAA, occlusion ambiante (GTAO), bloom sélectif limité aux LED A-RGB
     const size = new THREE.Vector2(800, 500);
@@ -115,6 +155,15 @@ export class PCScene {
     if (!this.noAdapt && (Math.min(window.innerWidth, window.innerHeight) < 600 || (navigator.hardwareConcurrency || 8) <= 4)) this.ao.enabled = false;
     this._update();
   }
+  setStudio(mode) {
+    const c = STUDIO[mode] || STUDIO.clair; this.studio = STUDIO[mode] ? mode : 'clair';
+    this.container.dataset.studio = this.studio;
+    this.scene.background?.dispose?.(); this.scene.background = gradientTex(c); this.scene.fog = null;
+    this.floor.material.color.set(c.floor); this.contact.material.opacity = c.shadow; this.contact.material.color.set(0x000000);
+    this.renderer.toneMappingExposure = c.exposure; this.scene.environmentIntensity = c.env;
+    try { localStorage.setItem('ap3d-studio', this.studio); } catch (e) { /* stockage indisponible */ }
+    if (this._paused === true) this.renderOnce();
+  }
   _setWant(k, v) { this._want[k] = v; this._update(); }
   setActive(v) { this._setWant('active', !!v); }
   _update() {
@@ -152,7 +201,7 @@ export class PCScene {
     this._dispose(); this.airflowGroup = null; this.airflowData = null;
     const k = this.kit = new Kit(this.rgb); k.refresh = () => { if (this._paused) this.renderOnce(); }; // modèles glTF chargés en différé
     this.glassMeshes = []; this.over = [];
-    if (!b.case) { this.dims = null; this.interior.intensity = 0; this._flushMats(); PH.retainOnly(new Set()); T.retainOnly(new Set()); return; }
+    if (!b.case) { this.dims = null; this.contact.visible = false; this.interior.intensity = 0; this._flushMats(); PH.retainOnly(new Set()); T.retainOnly(new Set()); return; }
     const aioF = b.cooler && b.cooler.kind === 'aio' && !(b.case.radTop || []).includes(b.cooler.radiator) && (b.case.radFront || []).includes(b.cooler.radiator);
     const C = buildCase(k, b.case, look(b.case.id), { noFrontFans: aioF });
     const Lt = C.layout; const { W, H, D } = Lt; this.dims = { W, H, D, mesh: !b.case.glass };
@@ -263,11 +312,16 @@ export class PCScene {
     }
     // ---- lumières intérieures ----
     this.root.position.set(0, H / 2 + 0.1, 0);
+    this.contact.visible = true; this.contact.scale.set(D * 1.3, W * 1.3, 1);
     this.interior.position.set(0, H / 2 + 0.1 + H * 0.25, Lt.boardZ + 1.0);
     this.fillIn.position.set(D * 0.15, H / 2 + 0.1 + H * 0.05, Lt.boardZ + 1.3);
     this.inner2.position.set(D * 0.3, H / 2 + 0.1 - H * 0.2, Lt.boardZ + 0.9);
     this.work.position.set(D * 0.3, H + 0.02, W / 2 - 0.25); this.work.target.position.set(-D * 0.15, H * 0.35, -W / 4);
     this.key.target.position.set(0, H / 2, 0);
+    // zones RGB pilotables séparément : boîtier, ventilateurs, mémoire, carte graphique, refroidissement
+    { const set = new Set(k.rgbMats);
+      for (const grp of this.root.children) { const cat = grp.userData.cat; if (!cat) continue;
+        grp.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) if (set.has(m)) m.userData.zone = cat === 'cooler' ? 'cooler' : m.userData.fanRgb ? 'fans' : ZONE_OF[cat] || 'case'; }); } }
     for (const g of this.root.children) this._merge(g);
     this.spinners = k.spinners; this.rgbMats = k.rgbMats; this._glowSet = new Set(k.rgbMats); this.root.traverse(o => { if (o.material && o.material.userData && o.material.userData.glow) this._glowSet.add(o.material); });
     this.root.updateMatrixWorld(true);
@@ -377,24 +431,30 @@ export class PCScene {
   setGlass(v) { this.glassVisible = v; for (const m of this.glassMeshes || []) m.visible = v; }
   setRGB(o) { Object.assign(this.rgb, o); }
   applyRGB(t) {
-    const { mode, color, brightness, speed, on } = this.rgb;
-    const base = new THREE.Color(color); const off = !on || mode === 'off';
+    const { mode: gMode, color: gColor, brightness, speed, on } = this.rgb; const zones = this.rgb.zones || {};
+    const gBase = new THREE.Color(gColor); const zBase = {};
+    let anyRainbow = gMode === 'arc-en-ciel';
     for (const m of this.rgbMats || []) {
       const ph = m.userData.phase || 0, bi = m.userData.base ?? 3;
-      if (off) { m.emissiveIntensity = 0; continue; }
+      const z = zones[m.userData.zone] || {}; const mode = z.mode || gMode;
+      const base = z.color ? (zBase[z.color] || (zBase[z.color] = new THREE.Color(z.color))) : gBase;
+      if (!on || z.on === false || mode === 'off') { m.emissiveIntensity = 0; continue; }
+      if (mode === 'arc-en-ciel') anyRainbow = true;
       let c = base.clone(), kk = 1;
       if (mode === 'respiration') kk = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * 2.2 * speed));
       else if (mode === 'arc-en-ciel') c.setHSL((t * 0.12 * speed + ph * 0.25) % 1, 1, 0.55);
       else if (mode === 'vague') kk = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(t * 3 * speed - ph * 4));
+      else if (mode === 'spectre') c.setHSL((t * 0.08 * speed) % 1, 1, 0.55); // toutes les LED de la même teinte, qui défile
+      else if (mode === 'eclair') kk = ((t * speed * 1.6 + ph * 0.7) % 1) < 0.12 ? 1.4 : 0.06; // flash bref périodique
       if (m.userData.argb) { // dégradé réparti (arc-en-ciel) ou couleur unie : même matériau, carte d'émission échangée
         if (mode === 'arc-en-ciel') { m.emissiveMap = PH.rainbowTex(); m.emissive.setRGB(1, 1, 1); } else { m.emissiveMap = PH.whiteTex(); m.emissive.copy(c); }
         m.emissiveIntensity = bi * brightness * kk; continue;
       }
       m.emissive.copy(c); m.emissiveIntensity = bi * brightness * kk;
     }
-    if (mode === 'arc-en-ciel') PH.rainbowTex().offset.x = -(t * 0.12 * speed) % 1;
-    const lit = !off && (this.rgbMats || []).length;
-    const c = mode === 'arc-en-ciel' ? new THREE.Color().setHSL((t * 0.12 * speed) % 1, 1, 0.6) : base;
+    if (anyRainbow) PH.rainbowTex().offset.x = -(t * 0.12 * speed) % 1;
+    const lit = on && gMode !== 'off' && (this.rgbMats || []).length;
+    const c = gMode === 'arc-en-ciel' || gMode === 'spectre' ? new THREE.Color().setHSL((t * 0.12 * speed) % 1, 1, 0.6) : gBase;
     this.interior.color.copy(c); this.inner2.color.copy(c);
     this.interior.intensity = lit ? 0.16 * brightness : 0; this.inner2.intensity = lit ? 0.1 * brightness : 0; this.fillIn.intensity = this.dims ? 2.6 : 0; // LED : peu de lumière colorée projetée, l'éclairage neutre domine
     this.work.intensity = this.dims ? 14 : 0;
@@ -428,7 +488,8 @@ export class PCScene {
     });
     for (const [mat, list] of buckets) {
       if (list.length < 2) continue;
-      const geos = list.map(o => { let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); g.clearGroups(); return g; });
+      const keepUv1 = list.every(o => o.geometry.attributes.uv1); // AO cuite (glTF Blender) : 2e jeu d'UV conservé à la fusion
+      const geos = list.map(o => { let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a) && !(keepUv1 && a === 'uv1')) g.deleteAttribute(a); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); g.clearGroups(); return g; });
       const merged = mergeGeometries(geos); geos.forEach(g => g.dispose()); if (!merged) continue;
       for (const o of list) o.parent.remove(o);
       const mm = new THREE.Mesh(merged, mat); mm.castShadow = mm.receiveShadow = true; group.add(mm);
