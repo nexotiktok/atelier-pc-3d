@@ -310,3 +310,24 @@ textarea.search { font-family: var(--mono); font-size: 12px; }
 .picker-col input[type=color] { width: 22px; height: 20px; border: 0; padding: 0; background: none; cursor: pointer; }
 .swatches button[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: 1px; }
 .rgb-count { margin-left: auto; }
+
+/* ---------- Intro animée (accueil) ---------- */
+#intro { display: none; }
+html.intro #intro { display: block; position: fixed; inset: 0; z-index: 1000; background: #050506; color: #e9ebee; transition: opacity .8s cubic-bezier(.4,0,.2,1), visibility .8s; }
+html.intro-lock, html.intro-lock body { overflow: hidden; }
+#intro.out { opacity: 0; visibility: hidden; pointer-events: none; }
+#intro .intro-stage { position: absolute; inset: 0; }
+#intro .intro-stage canvas { display: block; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .6s; }
+#intro.run .intro-stage canvas { opacity: 1; }
+#intro .intro-load { position: absolute; left: 50%; top: 50%; width: 120px; height: 1px; margin-left: -60px; background: rgba(255,255,255,.12); overflow: hidden; transition: opacity .3s; }
+#intro .intro-load span { position: absolute; inset: 0; background: #e9ebee; transform-origin: left; animation: introLoad 1.4s cubic-bezier(.6,0,.2,1) infinite; }
+#intro.run .intro-load { opacity: 0; }
+@keyframes introLoad { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+#intro .intro-skip { position: absolute; right: clamp(16px, 3vw, 40px); bottom: clamp(18px, 3.5vw, 40px); background: rgba(255,255,255,.06); color: #e9ebee; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 9px 18px; font: 500 12.5px var(--mono, monospace); letter-spacing: .04em; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s, border-color .2s; }
+#intro .intro-skip:hover, #intro .intro-skip:focus-visible { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.5); outline: none; }
+#intro .intro-tag { position: absolute; left: clamp(16px, 3vw, 40px); bottom: clamp(18px, 3.5vw, 40px); margin: 0; max-width: 46ch; font: 400 13px/1.5 var(--mono, monospace); color: rgba(233,235,238,.72); opacity: 0; transform: translateY(8px); transition: opacity .7s, transform .7s; }
+#intro .intro-tag b { color: #fff; font-weight: 500; }
+#intro.ui .intro-tag { opacity: 1; transform: none; }
+#intro .intro-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,.06); }
+#intro .intro-bar span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #39d7ff, #b46bff, #ff3b6b); transform-origin: left; transform: scaleX(var(--p, 0)); }
+@media (max-width: 640px) { #intro .intro-tag { right: 120px; font-size: 11.5px; } }

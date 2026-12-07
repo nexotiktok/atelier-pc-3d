@@ -446,3 +446,8 @@ booted = true;
 window.__ready = true; window.__readyAt = performance.now();
 // accueil affiché : on précharge les modules 3D quand le navigateur est inactif (ouverture du configurateur quasi instantanée)
 (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => load3dModules().catch(() => 0), { timeout: 4000 });
+// intro animée de l'accueil : PC monté (config « Vitrine RGB Intel ») reconstitué par les pièces qui volent
+if (document.documentElement.classList.contains('intro')) {
+  load3dModules().then(() => import('./intro.js')).then(m => m.playIntro(resolve(TEMPLATES[1].ids)))
+    .catch(e => { console.warn('intro', e); const el = document.getElementById('intro'); if (el) { el.classList.add('out'); document.documentElement.classList.remove('intro-lock'); } });
+}
